@@ -1,1 +1,0 @@
-{"intercept":{"prior":0.001,"likelihood":0.092,"diagnosis":"\u2713"},"beta_sqft":{"prior":0.008,"likelihood":0.087,"diagnosis":"\u2713"},"beta_bed":{"prior":0.005,"likelihood":0.092,"diagnosis":"\u2713"},"sigma":{"prior":0.006,"likelihood":0.1,"diagnosis":"\u2713"}}

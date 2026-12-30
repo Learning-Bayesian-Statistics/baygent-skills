@@ -21,8 +21,8 @@ run simulated its own data and says so.
 - `trigger_results.json`: description trigger check (confounded by the installed skill copy; see
   the file).
 
-Committed: reports, answers, code, JSON outputs. Not committed: InferenceData (`*.nc`, ~600 MB),
-figures and simulated data; rerun a scenario's `run_all.sh`, where it has one, to regenerate them. Some reports start
+Committed: reports, answers, code, grades. Not committed: InferenceData (`*.nc`, ~600 MB), figures,
+simulated data and the raw JSON outputs that some reports and grades mention; rerun a scenario's `run_all.sh`, where it has one, to regenerate them. Some reports start
 with an HTML comment: the harness blocked subagents from writing report files, so the orchestrator
 saved them from the agent's final message.
 
