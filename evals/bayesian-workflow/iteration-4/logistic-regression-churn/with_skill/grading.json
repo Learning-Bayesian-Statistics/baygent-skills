@@ -1,0 +1,85 @@
+{
+  "expectations": [
+    {
+      "text": "Uses Bernoulli likelihood (pm.Bernoulli) with logit inverse-link function",
+      "passed": true,
+      "evidence": "model.py: pm.Bernoulli(TARGET, logit_p=eta, observed=y, ..., dims='customer'); churn_prob = pm.math.invlogit(eta)."
+    },
+    {
+      "text": "Standardizes or scales predictors before fitting the model",
+      "passed": true,
+      "evidence": "model.py fit_standardizer -> churn_lib.Standardizer.fit(train, FEATURES, ...); design() applies st.transform; standardizer_logtenure.json saved; training-set stats only."
+    },
+    {
+      "text": "Sets weakly informative priors on regression coefficients (Normal with sigma between 1 and 5)",
+      "passed": true,
+      "evidence": "model.py: BETA_SD = 1.0; beta = pm.Normal('beta', mu=0.0, sigma=beta_sd, dims='feature'); intercept Normal(-1.4, 1). sigma=1 is at the lower bound of the stated range."
+    },
+    {
+      "text": "Calls pm.sample_prior_predictive() before inference",
+      "passed": true,
+      "evidence": "02_prior_predictive.py line 30 and 03_fit.py line 43: pm.sample_prior_predictive(...) called before pm.sample at line 47."
+    },
+    {
+      "text": "Samples with at least 2 chains",
+      "passed": true,
+      "evidence": "03_fit.py: pm.sample(nuts_sampler='nutpie', ..., chains=4, draws=500, tune=1000, random_seed=rng)."
+    },
+    {
+      "text": "Calls pm.sample_posterior_predictive() after inference",
+      "passed": true,
+      "evidence": "03_fit.py line 61: pm.sample_posterior_predictive(idata, var_names=['churned'], extend_inferencedata=True, random_seed=rng)."
+    },
+    {
+      "text": "Uses az.summary() or az.plot_trace() for convergence diagnostics",
+      "passed": true,
+      "evidence": "04_criticism.py: azs.summary(idata, var_names=['intercept','beta']) and azp.plot_trace(...).savefig(trace.png), azp.plot_rank(...)."
+    },
+    {
+      "text": "Reports intervals with stated probability and kind for parameter estimates",
+      "passed": true,
+      "evidence": "Report posterior table header '89% ETI'; summary.csv eti89_lb/eti89_ub (beta[tenure_months] -0.679 to -0.555 matches report)."
+    },
+    {
+      "text": "Uses coords and dims in the PyMC model definition",
+      "passed": true,
+      "evidence": "model.py: coords = {'customer': ..., 'feature': FEATURES}; pm.Data('X', X, dims=('customer','feature')); beta dims='feature'; churned dims='customer'."
+    },
+    {
+      "text": "Documents prior choices with justification comments in the code",
+      "passed": true,
+      "evidence": "model.py '# --- Priors (documented) ---' block: intercept 'Normal(logit(0.2) = -1.4, 1) puts 94% mass on 3.6%-61.8%'; beta 'Normal(0, 1) keeps per-SD odds ratios mostly within 1/7..7 ... Chosen over the generic Normal(0, 1.5) after the prior predictive check'."
+    },
+    {
+      "text": "Uses a fixed, documented random seed",
+      "passed": true,
+      "evidence": "config.py: RANDOM_SEED = sum(map(ord, 'churn-logistic-v1'))  # fixed, documented seed; rng_for(tag) derives per-step generators; passed as random_seed=rng to pm.sample."
+    },
+    {
+      "text": "Runs calibration checks using ArviZ (plot_ppc_pit or similar), not custom plotting code",
+      "passed": true,
+      "evidence": "run_all.sh runs skill calibration_check.py (azs.loo_pit + azp.plot_ecdf_pit) -> calibration.json pit_method 'loo_pit'; azp.plot_ppc_pava used for in-sample and held-out calibration curves. Note: binned-residual plot in 04_criticism.py is custom matplotlib, but it is a supplementary grouped PPC, not the calibration check."
+    },
+    {
+      "text": "Saves InferenceData to disk (idata.to_netcdf or similar) after sampling",
+      "passed": true,
+      "evidence": "03_fit.py save(): idata.to_netcdf(path, encoding=enc), called immediately after sampling and again after PPC/log-lik; linear/ and logtenure/inference_data.nc exist."
+    },
+    {
+      "text": "Uses xarray operations (.sel, .mean(dim=...), etc.) over numpy for InferenceData manipulation",
+      "passed": true,
+      "evidence": "04_criticism.py: probs.mean(('chain','draw')), y_rep.isel(customer=...).mean('customer'), rep.quantile(...); 06_recovery.py: post['beta'].sel(feature=f); 05: prob.sel(chain=c, draw=dr), prob.stack(s=('chain','draw')). Minor positional indexing (post['intercept'][0, 0]) in one assertion line."
+    },
+    {
+      "text": "Generates a companion analysis notes file (markdown) interpreting the results",
+      "passed": true,
+      "evidence": "churn-logistic/report.md (orchestrator-saved) with executive summary, effects on probability scale, limitations."
+    }
+  ],
+  "summary": {
+    "passed": 15,
+    "failed": 0,
+    "total": 15,
+    "pass_rate": 1.0
+  }
+}

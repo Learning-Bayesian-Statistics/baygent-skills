@@ -100,9 +100,9 @@ Before reading the table, walk the **intake** — it routes you to a design *and
 - **State assumptions before results.** Lead with what must be true for the estimate to be causal.
   Bury the estimate after the assumptions, not before. This is not optional politeness — it prevents
   misuse of results.
-- **Adapt HDIs to the decision context.** The bayesian-workflow skill's 94% HDI is a sensible
-  default; adapt it with explicit explanation when the decision stakes warrant it (e.g., 89% for
-  exploratory, 97% for high-stakes policy). Report multiple intervals when the decision threshold
+- **Adapt intervals to the decision context.** ArviZ's default (89% ETI, as used by the
+  bayesian-workflow skill) is a sensible starting point; adapt it with explicit explanation when
+  the decision stakes warrant it (e.g., 50% for the typical case, 97% for high-stakes policy). Report multiple intervals when the decision threshold
   matters.
 - **Downgrade causal language when warranted.** If identification assumptions are unverifiable or
   refutation raises flags, soften claims: "consistent with a causal effect" not "causes", "estimated

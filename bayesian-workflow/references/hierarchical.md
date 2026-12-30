@@ -35,7 +35,7 @@ This is the most common source of divergences in hierarchical models.
 with pm.Model(coords=coords) as centered:
     # use Data containers when working on a PyMC model
     group_idx = pm.Data("group_idx", group_id, dims="obs")
-    y = pm.Data("y", df["y"].to_numpy(), dims="obs")
+    y_data = pm.Data("y_data", df["y"].to_numpy(), dims="obs")
     
     mu_global = pm.Normal("mu_global", mu=0, sigma=10)
     sigma_global = pm.Gamma("sigma_global", 2, 2)
@@ -44,24 +44,25 @@ with pm.Model(coords=coords) as centered:
     sigma_obs = pm.Gamma("sigma_obs", 2, 2)
     
     # or whatever the data model is
-    pm.Normal("obs", mu=mu_group[group_idx], sigma=sigma_obs, observed=y, dims="obs")
+    pm.Normal("y", mu=mu_group[group_idx], sigma=sigma_obs, observed=y_data, dims="obs")
 ```
 
 ```python
 # NON-CENTERED — works well when groups have little data
 # This is a reparameterization that eliminates the "funnel" geometry
-with pm.Model() as noncentered:
+with pm.Model(coords=coords) as noncentered:
     group_idx = pm.Data("group_idx", group_id, dims="obs")
-    y = pm.Data("y", df["y"].to_numpy(), dims="obs")
+    y_data = pm.Data("y_data", df["y"].to_numpy(), dims="obs")
     
     mu_global = pm.Normal("mu_global", mu=0, sigma=10)
     sigma_global = pm.Gamma("sigma_global", 2, 2)
     
     mu_raw = pm.Normal("mu_raw", mu=0, sigma=1, dims="group")
     mu_group = pm.Deterministic("mu_group", mu_global + mu_raw * sigma_global, dims="group")
+    sigma_obs = pm.Gamma("sigma_obs", 2, 2)
     
     # or whatever the data model is
-    pm.Normal("obs", mu=mu_group[group_idx], sigma=sigma_obs, observed=y, dims="obs")
+    pm.Normal("y", mu=mu_group[group_idx], sigma=sigma_obs, observed=y_data, dims="obs")
 ```
 
 **Rule of thumb**: Start with non-centered. Switch to centered only if non-centered shows poor ESS AND groups have substantial data (50+ observations each).
@@ -75,7 +76,7 @@ Each group has its own baseline, partially pooled toward a global mean.
 ```python
 # This is the centered parameterization
 mu_group = pm.Normal("mu_group", mu=mu_global, sigma=sigma_global, dims="group")
-pm.Normal("obs", mu=mu_group[group_idx], sigma=sigma_obs, observed=y, dims="obs")
+pm.Normal("y", mu=mu_group[group_idx], sigma=sigma_obs, observed=y_data, dims="obs")
 ```
 
 ### Varying intercepts and slopes
@@ -133,12 +134,13 @@ In addition to standard diagnostics (reference/diagnostics.md), check:
 ```python
 # Shrinkage plot
 group_means_posterior = idata.posterior["mu_group"].mean(dim=["chain", "draw"]).to_numpy()
-group_means_obs = [y[group_idx == g].mean() for g in range(n_groups)]
+y_np = df["y"].to_numpy()
+group_means_obs = [y_np[group_id == g].mean() for g in range(n_groups)]
 
-plt.scatter(group_means_raw, group_means_posterior)
+plt.scatter(group_means_obs, group_means_posterior)
 plt.plot([min(group_means_obs), max(group_means_obs)],
          [min(group_means_obs), max(group_means_obs)], "r--", label="No pooling")
-plt.axhline(np.mean(y), color="gray", linestyle=":", label="Complete pooling")
+plt.axhline(y_np.mean(), color="gray", linestyle=":", label="Complete pooling")
 plt.xlabel("Observed group mean")
 plt.ylabel("Posterior group mean")
 plt.legend()
@@ -163,11 +165,11 @@ A model component is **identifiable** only if the data can distinguish its effec
 
 ```python
 # Check posterior correlations between suspect components
-az.plot_pair(
+azp.plot_pair(
     idata,
-    var_names=["alpha", "delta"],
-    divergences=True,
-    marginals=True,
+    var_names=["intercept", "offset"],
+    marginal=True,
+    visuals={"divergence": True},
 )
 # If correlation is near ±1 → components are not separately identifiable
 ```

@@ -14,19 +14,19 @@ Power-scaling sensitivity analysis checks whether your posterior conclusions are
 
 The InferenceData object must contain both `log_likelihood` and `log_prior` groups.
 
-**Important**: nutpie silently ignores `idata_kwargs={"log_likelihood": True}` and `idata_kwargs={"log_prior": True}`. You must compute these after sampling:
+**Important**: with nutpie, don't rely on `idata_kwargs={"log_likelihood": True, "log_prior": True}`: PyMC 5 ignores both, and PyMC 6 still honours `log_likelihood` (deprecated) but ignores `log_prior`. Compute them after sampling:
 
 ```python
 # After pm.sample():
 pm.compute_log_likelihood(idata, model=model)
-pm.compute_log_prior(idata, model=model)
+pm.stats.compute_log_prior(idata, model=model)
 ```
 
 Verify they're present before running sensitivity checks:
 
 ```python
 assert "log_likelihood" in idata, "Missing log_likelihood — run pm.compute_log_likelihood(idata, model=model)"
-assert "log_prior" in idata, "Missing log_prior — run pm.compute_log_prior(idata, model=model)"
+assert "log_prior" in idata, "Missing log_prior — run pm.stats.compute_log_prior(idata, model=model)"
 ```
 
 ## Running sensitivity checks
@@ -60,14 +60,24 @@ Not every parameter needs sensitivity analysis. Focus on what matters:
 
 For hierarchical models, sensitivity of the hyperprior (e.g., the group-level standard deviation) is more informative than sensitivity of individual group effects.
 
+Two arguments do different jobs. `var_names` only filters which posterior variables are *reported*; `prior_var_names` chooses which priors get *power-scaled*. Without `prior_var_names` every prior is scaled, including the `Normal(0, 1)` offsets of a non-centered model, and scaling those rescales the group spread, which the group SD absorbs. The group SD then gets a spurious prior-sensitivity flag that says nothing about its hyperprior.
+
 ```python
-# Check only specific variables
+# Report only some variables (every prior is still scaled)
 summary = psense_summary(idata, var_names=["beta", "sigma"])
+
+# Non-centered hierarchical model (see hierarchical.md): scale only the top-level priors
+top_level = ["mu_global", "sigma_global", "beta", "sigma"]
+summary = psense_summary(idata, var_names=top_level, prior_var_names=top_level)
 ```
+
+`plot_psense_dist` and `plot_psense_quantities` take the same `prior_var_names` argument.
 
 ## Visual diagnostics
 
 ### `plot_psense_dist` — How the posterior shifts
+
+The psense plots currently crash when a posterior variable is named `alpha` (arviz-plots uses that name for the power-scaling factor); rename the variable, e.g. to `intercept`. `psense_summary` is unaffected.
 
 Shows posterior marginals at three power-scaling levels (α = 0.8, 1.0, 1.25). Use this to see the *direction and magnitude* of the shift, not just whether it exceeds the threshold.
 
@@ -86,7 +96,8 @@ Shows how predictions or summary statistics shift under perturbation. Use this w
 ```python
 from arviz_plots import plot_psense_quantities
 
-plot_psense_quantities(idata)
+# Pick the quantities you report: ArviZ caps a figure at 40 panels
+plot_psense_quantities(idata, var_names=["beta", "sigma"])
 ```
 
 ## Key principle

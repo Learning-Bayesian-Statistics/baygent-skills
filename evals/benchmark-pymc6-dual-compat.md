@@ -1,5 +1,7 @@
 # Benchmark — bayesian-workflow PyMC 5/6 dual-compatibility
 
+> **Updated for skill version 1.6.** Calibration now uses one method on both stacks (randomized PIT with ArviZ's `pot_c` test, LOO-PIT by default), and the floor is arviz-stats 1.3.3 / arviz-plots 1.3.2. See the [null and power evidence](calibration-null-power/README.md). The runs below predate that change.
+
 Goal: make the **bayesian-workflow** skill teach the latest PyMC 6 / ArviZ 1.x idioms
 while staying runnable on PyMC 5.x for the transition. Method: build both envs, run the
 harness on each, and let breakage reveal the real divergences (not a changelog).
