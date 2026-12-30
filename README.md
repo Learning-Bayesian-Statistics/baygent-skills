@@ -41,7 +41,7 @@ cp -r /tmp/baygent-skills/amortized-workflow/ ~/.config/agents/skills/amortized-
 
 ## Philosophy
 
-These skills are **opinionated and workflow-first**. They don't just teach an agent what PyMC functions exist — they enforce a specific sequence of steps (prior predictive checks, diagnostics, calibration, reporting) and guardrails (94% HDI, reproducible seeds, save-to-disk) that produce reliable analyses.
+These skills are **opinionated and workflow-first**. They don't just teach an agent what PyMC functions exist — they enforce a specific sequence of steps (prior predictive checks, diagnostics, calibration, reporting) and guardrails (stated interval probability and kind, reproducible seeds, save-to-disk) that produce reliable analyses.
 
 Each skill is focused and lean. Rather than one monolithic skill that covers everything, we build specialized skills that do one thing well:
 

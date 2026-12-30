@@ -26,6 +26,7 @@ try:
 
     HAS_DIAGNOSE = hasattr(azs, "diagnose")
 except ImportError:
+    azs = None
     HAS_DIAGNOSE = False
 
 
@@ -45,33 +46,65 @@ def _json_default(o):
     return str(o)
 
 
-def _max_from_dataset(ds):
-    """Best-effort scalar maximum from an xarray Dataset of diagnostic values.
+def _rhat_max(idata):
+    """Largest R-hat over every posterior variable, or None if none is finite.
 
-    ``arviz_stats.diagnose`` returns the per-parameter R-hat values as an xarray
-    Dataset (not JSON-serializable). We only need the scalar max for rating, so
-    extract it defensively and drop the Dataset itself.
+    ``arviz_stats.diagnose`` keeps R-hat values only for flagged parameters, so
+    the max is computed here. Non-finite values are dropped: a NaN would
+    serialize as a bare ``NaN``, which strict JSON parsers reject.
     """
-    if ds is None:
-        return None
-    try:
-        # Reduce each variable independently, then take the overall max. This is
-        # robust to (a) modern xarray dropping Dataset.to_array() in favour of
-        # to_dataarray(), and (b) variables with mismatched dims (scalar params
-        # alongside a vector Deterministic) that break both to_array/to_dataarray.
-        # arviz_stats.diagnose only stores the *flagged* params here, so an empty
-        # Dataset (everything converged) correctly yields None — no max to report.
-        data_vars = getattr(ds, "data_vars", None)
-        if data_vars is not None:
-            vals = [float(ds[v].max()) for v in data_vars]
-        else:
-            vals = [float(ds.max())]  # already a DataArray
-        # Drop non-finite maxima — a NaN here would serialize as a bare `NaN`,
-        # which json.dumps emits but is invalid JSON (rejected by strict parsers).
-        finite = [v for v in vals if np.isfinite(v)]
-        return max(finite) if finite else None
-    except Exception:
-        return None
+    rhat = azs.rhat(idata)
+    rhat = getattr(rhat, "ds", rhat)
+    if "posterior" in getattr(rhat, "children", {}):
+        rhat = rhat["posterior"].ds
+    values = [np.asarray(v, dtype=float).ravel() for v in rhat.data_vars.values()]
+    finite = np.concatenate(values) if values else np.array([])
+    finite = finite[np.isfinite(finite)]
+    return round(float(finite.max()), 4) if finite.size else None
+
+
+# Tree-depth saturation flag, by sampler: PyMC NUTS (ArviZ schema), nutpie, numpyro.
+TREEDEPTH_STATS = ("reached_max_treedepth", "maxdepth_reached", "reached_max_tree_depth")
+
+
+def _ess_check(idata, method, threshold):
+    """Bulk or tail ESS of every posterior variable against ``threshold``."""
+    ess = azs.ess(idata, method=method)
+    ess = getattr(ess, "ds", ess)
+    if "posterior" in getattr(ess, "children", {}):
+        ess = ess["posterior"].ds
+    bad, mins = [], []
+    for name, values in ess.data_vars.items():
+        values = np.asarray(values, dtype=float).ravel()
+        if values.size == 0 or not np.isfinite(values).any():
+            continue
+        lowest = float(np.nanmin(values))
+        mins.append(lowest)
+        if lowest < threshold:
+            bad.append(str(name))
+    return {
+        "min": round(min(mins), 1) if mins else None,
+        "threshold": threshold,
+        "ok": not bad,
+        "problematic_params": bad,
+    }
+
+
+def _treedepth(idata):
+    """Tree-depth saturation under whichever name the sampler wrote, else unknown."""
+    if "sample_stats" in _group_names(idata):
+        stats = idata["sample_stats"]
+        for name in TREEDEPTH_STATS:
+            if name in stats.data_vars:
+                hit = np.asarray(stats[name]).astype(bool)
+                n_max = int(hit.sum())
+                return {
+                    "stat_name": name,
+                    "ok": n_max == 0,
+                    "n_max": n_max,
+                    "pct": round(100 * n_max / hit.size, 2),
+                }
+    return {"stat_name": None, "ok": None, "n_max": None, "pct": None}
 
 
 def check_convergence(idata):
@@ -93,34 +126,43 @@ def check_convergence(idata):
             idata, return_diagnostics=True, show_diagnostics=False
         )
         rhat_bad = [str(p) for p in d.get("rhat", {}).get("bad_params", [])]
-        ess_bad = [str(p) for p in d.get("ess", {}).get("bad_params", [])]
+        # diagnose() checks only bulk ESS against 100 x chains and does not say
+        # which parameters failed; compute both bulk and tail ESS here.
+        threshold = 100 * int(idata["posterior"].sizes["chain"])
+        ess_bulk = _ess_check(idata, "bulk", threshold)
+        ess_tail = _ess_check(idata, "tail", threshold)
+        # diagnose() only recognises reached_max_treedepth (PyMC NUTS).
+        treedepth = _treedepth(idata)
         div = d.get("divergent", {})
         n_div = int(div.get("n_divergent", 0))
-        td = d.get("treedepth", {})
-        n_td = int(td.get("n_max", 0))
         failed_chains = [int(c) for c in d.get("bfmi", {}).get("failed_chains", [])]
+        # Unknown is not "passed": one chain has no R-hat, and without a
+        # diverging stat nobody checked for divergences.
+        rhat_max = _rhat_max(idata)
+        rhat_ok = None if rhat_max is None else len(rhat_bad) == 0
+        has_div_stat = "sample_stats" in _group_names(idata) and "diverging" in idata["sample_stats"].data_vars
+        div_ok = n_div == 0 if has_div_stat else None
         return {
-            "all_ok": not has_errors,
+            "all_ok": not has_errors
+            and rhat_ok is True
+            and div_ok is True
+            and ess_bulk["ok"]
+            and ess_tail["ok"]
+            and treedepth["ok"] is not False,
             "method": "arviz_stats.diagnose",
             "rhat": {
-                "ok": len(rhat_bad) == 0,
-                "max": _max_from_dataset(d.get("rhat", {}).get("rhat_values")),
+                "ok": rhat_ok,
+                "max": rhat_max,
                 "problematic_params": rhat_bad,
             },
-            # diagnose() reports a single ESS check; mirror it into bulk/tail so
-            # the downstream schema matches the manual fallback path exactly.
-            "ess_bulk": {"ok": len(ess_bad) == 0, "problematic_params": ess_bad},
-            "ess_tail": {"ok": len(ess_bad) == 0, "problematic_params": ess_bad},
+            "ess_bulk": ess_bulk,
+            "ess_tail": ess_tail,
             "divergences": {
-                "count": n_div,
-                "pct": round(float(div.get("pct", 0.0)), 2),
-                "ok": n_div == 0,
+                "count": n_div if has_div_stat else None,
+                "pct": round(float(div.get("pct", 0.0)), 2) if has_div_stat else None,
+                "ok": div_ok,
             },
-            "treedepth": {
-                "ok": n_td == 0,
-                "n_max": n_td,
-                "pct": round(float(td.get("pct", 0.0)), 2),
-            },
+            "treedepth": treedepth,
             "bfmi": {"ok": len(failed_chains) == 0, "failed_chains": failed_chains},
         }
 
@@ -162,9 +204,10 @@ def check_convergence(idata):
     else:
         results["divergences"] = {"count": 0, "pct": 0.0, "ok": True}
 
+    results["treedepth"] = _treedepth(idata)
     results["all_ok"] = all(
         results[k]["ok"] for k in ["rhat", "ess_bulk", "ess_tail", "divergences"]
-    )
+    ) and results["treedepth"]["ok"] is not False
     results["method"] = "manual"
 
     return results
@@ -209,7 +252,10 @@ def check_loo(idata, model=None):
                 pm.compute_log_likelihood(idata, model=model)
             else:
                 return {"computed": False, "error": "No log_likelihood group and no model provided. Pass --model or call pm.compute_log_likelihood(idata, model=model) before saving."}
-        loo = az.loo(idata, pointwise=True)
+        # One PSIS implementation on both stacks: arviz-stats (>= 1.3.3 in both
+        # envs) rather than arviz 0.23's own loo on PyMC 5.
+        loo_fn = getattr(azs, "loo", None) if azs is not None else None
+        loo = (loo_fn or az.loo)(idata, pointwise=True)
         pareto_k = np.asarray(_loo_field(loo, "pareto_k"), dtype=float)
         elpd = _loo_field(loo, "elpd_loo", "elpd")
         se = _loo_field(loo, "se")

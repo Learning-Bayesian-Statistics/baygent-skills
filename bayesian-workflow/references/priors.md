@@ -40,8 +40,8 @@ beta_raw = pm.Normal("beta_raw", mu=0, sigma=(plausible_max - plausible_min) / 4
 # Gamma avoiding near-zero values: good default
 sigma = pm.Gamma("sigma", alpha=2, beta=2)
 
-# Exponential: when you want to favor smaller values
-sigma = pm.Exponential("sigma", lam=1)
+# Exponential: favours small values but does NOT avoid zero (its mode is at 0)
+sigma_small = pm.Exponential("sigma_small", lam=1)
 ```
 
 ### Intercepts
@@ -164,8 +164,11 @@ with model:
     prior_pred = pm.sample_prior_predictive()
 
 # Visualize — arviz_plots runs on PyMC 5 and 6
-# (az.plot_ppc was removed from the ArviZ 1.x umbrella; note the full group name)
-azp.plot_ppc_dist(prior_pred, group="prior_predictive")
+# (az.plot_ppc was removed from the ArviZ 1.x umbrella; note the full group name).
+# observed_dist overlays the data, which prior draws should span without wildly exceeding.
+azp.plot_ppc_dist(prior_pred, group="prior_predictive", visuals={"observed_dist": True})
+# Heavy tails crush a KDE: kind="ecdf" stays readable, and for counts
+# azp.plot_ppc_rootogram(prior_pred, group="prior_predictive") shows the frequencies.
 
 # Check: do simulated datasets look plausible?
 # - Are values in a reasonable range?
