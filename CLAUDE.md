@@ -8,7 +8,7 @@
 
 ```
 baygent-skills/
-├── bayesian-workflow/          # Shipped skill (v1.5, dual PyMC 5/6)
+├── bayesian-workflow/          # Shipped skill (v1.6, dual PyMC 5/6)
 │   ├── SKILL.md                # Main workflow instructions
 │   ├── references/             # Detailed reference docs (priors, diagnostics, sensitivity, reporting)
 │   └── scripts/                # diagnose_model.py, calibration_check.py, check_diagnostics.py
@@ -21,9 +21,10 @@ baygent-skills/
 │   ├── references/             # Adapters, conditioning logic, model sizes, reporting
 │   └── scripts/                # check_diagnostics.py, inspect_training.py
 ├── evals/                         # Eval scenarios and benchmarks
-│   ├── bayesian-workflow/         # 6 scenarios, 3 iterations
+│   ├── bayesian-workflow/         # 7 scenarios, 4 iterations
 │   ├── causal-inference/          # 6 scenarios
 │   ├── amortized-workflow/        # 6 scenarios + trigger set + benchmark results
+│   ├── calibration-null-power/    # False-alarm and power evidence for the calibration verdict
 │   └── smoke/                     # Reporting-harness smoke test + cross-env (PyMC 5/6) equivalence gate
 ├── environment.yml             # Mamba/conda env (env name: baygent, PyMC 5)
 ├── environment-pymc6.yml       # Mamba/conda env (env name: baygent6, PyMC 6 / ArviZ 1.x)
@@ -35,8 +36,8 @@ baygent-skills/
 
 ### Python environment
 - **Two envs during the PyMC 5 → 6 transition:**
-  - `baygent` (PyMC 5.28 / arviz 0.23 + arviz-stats/plots 1.0) — `environment.yml`. The **causal-inference** skill is pinned here (CausalPy caps `pymc<6`).
-  - `baygent6` (PyMC 6.0.1 / arviz 1.x + pymc-extras 0.12) — `environment-pymc6.yml`. The **bayesian-workflow** scripts run on **both**; that dual run is the compatibility guarantee.
+  - `baygent` (PyMC 5.28 / arviz 0.23 + arviz-stats >= 1.3.3 / arviz-plots >= 1.3.2) — `environment.yml`. The **causal-inference** skill is pinned here (CausalPy caps `pymc<6`).
+  - `baygent6` (PyMC 6 / arviz 1.x + arviz-stats >= 1.3.3 / arviz-plots >= 1.3.2 + pymc-extras) — `environment-pymc6.yml`. The **bayesian-workflow** scripts run on **both**; that dual run is the compatibility guarantee.
 - Run `conda run -n baygent python <script>` (or `-n baygent6`). Recreate with `mamba env create -f environment.yml` / `mamba env create -f environment-pymc6.yml`
 - Never use system Python
 
@@ -63,4 +64,5 @@ Every skill follows the Agent Skills spec:
 - Benchmark target: 100% with skill vs ~90% without
 - Each eval has: `eval_metadata.json` (prompt + assertions), `with_skill/` and `without_skill/` outputs + grading
 - **Reporting harness smoke test** (`evals/smoke/test_reporting_harness.py`): runs the bayesian diagnostics pipeline (`diagnose_model → calibration_check → check_diagnostics`) end-to-end on a tiny model and the causal `check_refutation` harness on fixtures. Run after any change to the `scripts/` of either skill — on **both** envs: `conda run -n baygent python evals/smoke/test_reporting_harness.py` and `conda run -n baygent6 python evals/smoke/test_reporting_harness.py`. Guards JSON-serializability, the diagnose→check schema contract, and refutation metric direction.
-- **Cross-env equivalence gate** (`evals/smoke/cross_env_equivalence.py`): feeds one shared idata to both `baygent` (PyMC 5) and `baygent6` (PyMC 6) and asserts identical user-facing diagnostics/ratings across a healthy and a pathological fixture — this is the dual-compat guarantee. Run: `python evals/smoke/cross_env_equivalence.py` (needs conda on PATH; skips loudly if `baygent6` is absent, fails with `--require-both`). Run after any change to the bayesian-workflow `scripts/`.
+- **Calibration checks** (`evals/smoke/test_calibration_check.py`): the randomized PIT, LOO-PIT default, `pot_c` verdict, figures and CLI contract. Run on **both** envs: `python -m pytest evals/smoke/test_calibration_check.py -m "not slow"`; `-m slow` adds the null/power regression guards. The **mutation gate** `python evals/smoke/calibration_mutants.py` must kill every mutant (30: 15 pre-registered, 15 added by review) on both envs; only failing tests (pytest exit 1) count as a kill (it first checks that the unmutated copy passes). The [null/power record](evals/calibration-null-power/README.md) holds the gated false-alarm and power evidence; rerun `run_null_power.py` after any change to the verdict path.
+- **Cross-env equivalence gate** (`evals/smoke/cross_env_equivalence.py`): feeds the same fixtures (healthy, pathological, borderline) to PyMC 5 and PyMC 6 and runs the automatic calibration method on both. Strict convergence/calibration verdicts, the calibration method, structural flags, summaries and non-LOO actions must agree; calibration p-values must agree to 1e-6 and raw diagnostics within tolerance. Run: `python evals/smoke/cross_env_equivalence.py` (conda envs; skips loudly if `baygent6` is absent, fails with `--require-both`), or `--interpreters PY5 PY6` for uv environments. See the [compatibility record](evals/benchmark-pymc6-dual-compat.md). Run after changes to the Bayesian scripts.

@@ -1,0 +1,465 @@
+{
+  "meta": {
+    "n_obs": 500,
+    "draws": "4x1000",
+    "alpha": 0.01,
+    "null_bar": "Wilson 95% upper < 0.05",
+    "power_bar": "rate >= 0.8",
+    "python": "3.12.12",
+    "pymc": "6.3.2",
+    "arviz_stats": "1.3.3"
+  },
+  "settings": {
+    "ppc_null_continuous": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "test_failed",
+      "n": 1000,
+      "test_failed": 24,
+      "misfit_claimed": 20,
+      "allowance_used": 0,
+      "rate": 0.024,
+      "wilson95": [
+        0.0162,
+        0.0355
+      ],
+      "passes_bar": true
+    },
+    "ppc_null_poisson": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "test_failed",
+      "n": 1000,
+      "test_failed": 11,
+      "misfit_claimed": 9,
+      "allowance_used": 0,
+      "rate": 0.011,
+      "wilson95": [
+        0.0062,
+        0.0196
+      ],
+      "passes_bar": true
+    },
+    "ppc_null_bernoulli": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "test_failed",
+      "n": 1000,
+      "test_failed": 33,
+      "misfit_claimed": 24,
+      "allowance_used": 0,
+      "rate": 0.033,
+      "wilson95": [
+        0.0236,
+        0.046
+      ],
+      "passes_bar": true
+    },
+    "loo_null_conjugate": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 1000,
+      "test_failed": 26,
+      "misfit_claimed": 26,
+      "allowance_used": 0,
+      "rate": 0.026,
+      "wilson95": [
+        0.0178,
+        0.0378
+      ],
+      "passes_bar": true
+    },
+    "ppc_power_sd1.5": {
+      "kind": "power",
+      "gated": true,
+      "gated_metric": "test_failed",
+      "n": 1000,
+      "test_failed": 1000,
+      "misfit_claimed": 0,
+      "allowance_used": 0,
+      "rate": 1.0,
+      "wilson95": [
+        0.9962,
+        1.0
+      ],
+      "passes_bar": true
+    },
+    "ppc_power_sd0.67": {
+      "kind": "power",
+      "gated": true,
+      "gated_metric": "test_failed",
+      "n": 1000,
+      "test_failed": 1000,
+      "misfit_claimed": 1000,
+      "allowance_used": 0,
+      "rate": 1.0,
+      "wilson95": [
+        0.9962,
+        1.0
+      ],
+      "passes_bar": true
+    },
+    "ppc_power_shift0.5": {
+      "kind": "power",
+      "gated": true,
+      "gated_metric": "test_failed",
+      "n": 1000,
+      "test_failed": 1000,
+      "misfit_claimed": 1000,
+      "allowance_used": 0,
+      "rate": 1.0,
+      "wilson95": [
+        0.9962,
+        1.0
+      ],
+      "passes_bar": true
+    },
+    "ppc_power_sd1.2": {
+      "kind": "power",
+      "gated": false,
+      "gated_metric": "test_failed",
+      "n": 1000,
+      "test_failed": 995,
+      "misfit_claimed": 0,
+      "allowance_used": 0,
+      "rate": 0.995,
+      "wilson95": [
+        0.9883,
+        0.9979
+      ],
+      "passes_bar": null
+    },
+    "loo_power_sigma1.5": {
+      "kind": "power",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 500,
+      "test_failed": 500,
+      "misfit_claimed": 500,
+      "allowance_used": 40,
+      "rate": 1.0,
+      "wilson95": [
+        0.9924,
+        1.0
+      ],
+      "passes_bar": true
+    },
+    "loo_power_sigma0.67": {
+      "kind": "power",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 500,
+      "test_failed": 500,
+      "misfit_claimed": 500,
+      "allowance_used": 0,
+      "rate": 1.0,
+      "wilson95": [
+        0.9924,
+        1.0
+      ],
+      "passes_bar": true
+    },
+    "loo_null_hier_J500_n1_tau1.0": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 1000,
+      "test_failed": 17,
+      "misfit_claimed": 0,
+      "allowance_used": 0,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.0038
+      ],
+      "passes_bar": true
+    },
+    "ppc_fitted_hier_J500_n1_tau1.0": {
+      "kind": "limitation",
+      "gated": false,
+      "gated_metric": "test_failed",
+      "n": 500,
+      "test_failed": 500,
+      "misfit_claimed": 0,
+      "allowance_used": 0,
+      "rate": 1.0,
+      "wilson95": [
+        0.9924,
+        1.0
+      ],
+      "passes_bar": null
+    },
+    "loo_null_hier_J250_n2_tau1.0": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 1000,
+      "test_failed": 22,
+      "misfit_claimed": 11,
+      "allowance_used": 482,
+      "rate": 0.011,
+      "wilson95": [
+        0.0062,
+        0.0196
+      ],
+      "passes_bar": true
+    },
+    "ppc_fitted_hier_J250_n2_tau1.0": {
+      "kind": "limitation",
+      "gated": false,
+      "gated_metric": "test_failed",
+      "n": 500,
+      "test_failed": 500,
+      "misfit_claimed": 0,
+      "allowance_used": 0,
+      "rate": 1.0,
+      "wilson95": [
+        0.9924,
+        1.0
+      ],
+      "passes_bar": null
+    },
+    "loo_null_hier_J100_n5_tau1.0": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 1000,
+      "test_failed": 25,
+      "misfit_claimed": 25,
+      "allowance_used": 84,
+      "rate": 0.025,
+      "wilson95": [
+        0.017,
+        0.0366
+      ],
+      "passes_bar": true
+    },
+    "ppc_fitted_hier_J100_n5_tau1.0": {
+      "kind": "limitation",
+      "gated": false,
+      "gated_metric": "test_failed",
+      "n": 500,
+      "test_failed": 484,
+      "misfit_claimed": 0,
+      "allowance_used": 0,
+      "rate": 0.968,
+      "wilson95": [
+        0.9487,
+        0.9802
+      ],
+      "passes_bar": null
+    },
+    "loo_null_hier_J50_n10_tau1.0": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 1000,
+      "test_failed": 14,
+      "misfit_claimed": 14,
+      "allowance_used": 0,
+      "rate": 0.014,
+      "wilson95": [
+        0.0084,
+        0.0234
+      ],
+      "passes_bar": true
+    },
+    "ppc_fitted_hier_J50_n10_tau1.0": {
+      "kind": "limitation",
+      "gated": false,
+      "gated_metric": "test_failed",
+      "n": 500,
+      "test_failed": 227,
+      "misfit_claimed": 11,
+      "allowance_used": 0,
+      "rate": 0.454,
+      "wilson95": [
+        0.4109,
+        0.4978
+      ],
+      "passes_bar": null
+    },
+    "loo_null_hier_J10_n50_tau1.0": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 1000,
+      "test_failed": 10,
+      "misfit_claimed": 10,
+      "allowance_used": 0,
+      "rate": 0.01,
+      "wilson95": [
+        0.0054,
+        0.0183
+      ],
+      "passes_bar": true
+    },
+    "ppc_fitted_hier_J10_n50_tau1.0": {
+      "kind": "limitation",
+      "gated": false,
+      "gated_metric": "test_failed",
+      "n": 500,
+      "test_failed": 13,
+      "misfit_claimed": 7,
+      "allowance_used": 0,
+      "rate": 0.026,
+      "wilson95": [
+        0.0153,
+        0.044
+      ],
+      "passes_bar": null
+    },
+    "loo_null_hier_J50_n10_tau0.3": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 1000,
+      "test_failed": 14,
+      "misfit_claimed": 14,
+      "allowance_used": 0,
+      "rate": 0.014,
+      "wilson95": [
+        0.0084,
+        0.0234
+      ],
+      "passes_bar": true
+    },
+    "ppc_fitted_hier_J50_n10_tau0.3": {
+      "kind": "limitation",
+      "gated": false,
+      "gated_metric": "test_failed",
+      "n": 500,
+      "test_failed": 48,
+      "misfit_claimed": 1,
+      "allowance_used": 0,
+      "rate": 0.096,
+      "wilson95": [
+        0.0732,
+        0.125
+      ],
+      "passes_bar": null
+    },
+    "loo_null_hier_J2000_n1_tau1.0": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 300,
+      "test_failed": 22,
+      "misfit_claimed": 0,
+      "allowance_used": 0,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.0126
+      ],
+      "passes_bar": true
+    },
+    "loo_null_hier_J5000_n1_tau1.0_S1000": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 300,
+      "test_failed": 145,
+      "misfit_claimed": 0,
+      "allowance_used": 0,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.0126
+      ],
+      "passes_bar": true
+    },
+    "loo_null_hier_J1000_n2_tau1.0": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 1000,
+      "test_failed": 23,
+      "misfit_claimed": 0,
+      "allowance_used": 0,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.0038
+      ],
+      "passes_bar": true
+    },
+    "loo_null_unbal_n500_s10_tau30": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 1000,
+      "test_failed": 29,
+      "misfit_claimed": 29,
+      "allowance_used": 1000,
+      "rate": 0.029,
+      "wilson95": [
+        0.0203,
+        0.0413
+      ],
+      "passes_bar": true
+    },
+    "loo_null_unbal_n2000_s24_tau100": {
+      "kind": "null",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 1000,
+      "test_failed": 35,
+      "misfit_claimed": 21,
+      "allowance_used": 575,
+      "rate": 0.021,
+      "wilson95": [
+        0.0138,
+        0.0319
+      ],
+      "passes_bar": true
+    },
+    "loo_power_hier_J50_n10_contam5": {
+      "kind": "power",
+      "gated": true,
+      "gated_metric": "misfit_claimed",
+      "n": 500,
+      "test_failed": 500,
+      "misfit_claimed": 499,
+      "allowance_used": 489,
+      "rate": 0.998,
+      "wilson95": [
+        0.9888,
+        0.9996
+      ],
+      "passes_bar": true
+    },
+    "loo_power_hier_J100_n5_contam5": {
+      "kind": "power",
+      "gated": false,
+      "gated_metric": "misfit_claimed",
+      "n": 500,
+      "test_failed": 499,
+      "misfit_claimed": 442,
+      "allowance_used": 443,
+      "rate": 0.884,
+      "wilson95": [
+        0.853,
+        0.9092
+      ],
+      "passes_bar": null
+    },
+    "loo_limit_hier_J500_n1_sd1.5": {
+      "kind": "limitation",
+      "gated": false,
+      "gated_metric": "misfit_claimed",
+      "n": 500,
+      "test_failed": 500,
+      "misfit_claimed": 0,
+      "allowance_used": 0,
+      "rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.0076
+      ],
+      "passes_bar": null
+    }
+  },
+  "all_gated_pass": true
+}
