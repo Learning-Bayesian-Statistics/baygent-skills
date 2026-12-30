@@ -4,15 +4,16 @@ channels:
 dependencies:
   - python=3.12
   - pymc>=5.28,<6  # the PyMC 5 env (CausalPy caps pymc<6)
-  # nutpie 0.16.10+ puts sample_stats attrs at the InferenceData level with arviz<1,
-  # so idata.to_netcdf fails (upstream bug; evals/smoke/test_sampler_save.py).
-  - nutpie<0.16.10
   - arviz>=0.23,<1
   - preliz
   - bambi
   - networkx
   - pip
   - pip:
+    # PyMC 5 needs exactly this version, and conda-forge doesn't have it. Older ones lack
+    # adaptation="low_rank"; 0.16.10+ puts sample_stats attrs at the InferenceData level with
+    # arviz<1, so idata.to_netcdf fails (evals/smoke/test_sampler_save.py).
+    - nutpie==0.16.9
     - arviz-stats>=1.3.3,<2  # randomized-PIT calibration floor
     - arviz-plots>=1.3.2,<2
     - causalpy>=0.8
