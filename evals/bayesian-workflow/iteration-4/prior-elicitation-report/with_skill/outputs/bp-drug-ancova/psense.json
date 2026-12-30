@@ -1,0 +1,1 @@
+{"treatment_effect":{"prior":0.009,"likelihood":0.079,"diagnosis":"\u2713"},"intercept":{"prior":0.004,"likelihood":0.077,"diagnosis":"\u2713"},"baseline_slope":{"prior":0.025,"likelihood":0.081,"diagnosis":"\u2713"},"sigma":{"prior":0.004,"likelihood":0.12,"diagnosis":"\u2713"}}

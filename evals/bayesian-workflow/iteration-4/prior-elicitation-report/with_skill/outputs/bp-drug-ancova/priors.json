@@ -1,0 +1,72 @@
+{
+  "treatment_effect": {
+    "family": "Normal",
+    "range": [
+      -20,
+      5
+    ],
+    "why": "User's knowledge from similar drugs: effect between -20 and +5 mmHg.",
+    "params": [
+      -7.5,
+      6.378
+    ],
+    "mass_in_range": 0.95,
+    "prior_P(effect<0)": 0.88,
+    "prior_P(effect<-5)": 0.652
+  },
+  "intercept": {
+    "family": "Normal",
+    "range": [
+      120,
+      170
+    ],
+    "why": "Placebo patients enrolled at 140-180 mmHg should stay around 120-170 mmHg.",
+    "params": [
+      145.0,
+      12.755
+    ],
+    "mass_in_range": 0.95
+  },
+  "baseline_slope": {
+    "family": "Normal",
+    "range": [
+      0.1,
+      1.1
+    ],
+    "why": "Repeated SBP readings correlate ~0.5-0.8; slope below 1 = regression to mean.",
+    "params": [
+      0.6,
+      0.255
+    ],
+    "mass_in_range": 0.95
+  },
+  "sigma": {
+    "family": "Gamma",
+    "range": [
+      4,
+      20
+    ],
+    "why": "Visit-to-visit SBP variability is typically ~8-12 mmHg; allow 4-20.",
+    "params": [
+      7.321,
+      0.635
+    ],
+    "mass_in_range": 0.95
+  },
+  "alternatives": {
+    "skeptical": {
+      "treatment_effect": [
+        0.0,
+        6.08
+      ],
+      "why": "Centred on no effect; P(effect < -10 mmHg) = 5%. Stress-tests the conclusion against a doubter's prior."
+    },
+    "vague_reference": {
+      "treatment_effect": [
+        0.0,
+        25.0
+      ],
+      "why": "Centred on no effect, 95% of mass within +/-49 mmHg: lets the data speak almost alone."
+    }
+  }
+}

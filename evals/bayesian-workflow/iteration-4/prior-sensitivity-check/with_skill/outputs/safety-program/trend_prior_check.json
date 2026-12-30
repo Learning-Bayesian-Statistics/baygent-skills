@@ -1,0 +1,77 @@
+{
+  "trend_prior": "Normal(0, 1.0) per year (main analysis: Normal(0, 0.1))",
+  "refits": {
+    "informative": {
+      "rr_mean": 0.774583968909919,
+      "rr_median": 0.7714614866960339,
+      "rr_sd": 0.061186755678397986,
+      "rr_eti89": [
+        0.6816114995073688,
+        0.8757112150233827
+      ],
+      "log_rr_mean": -0.258529668434934,
+      "log_rr_sd": 0.07868553441911123,
+      "p_rr_lt_1": 0.99925,
+      "p_rr_lt_0.9": 0.972,
+      "p_rr_lt_0.8": 0.6755,
+      "converged": true,
+      "n_divergences": 0,
+      "trend_mean": 0.004260152426793833,
+      "trend_sd": 0.04091288529769932,
+      "corr_log_rr_trend": -0.7196047226962383
+    },
+    "weakly_informative": {
+      "rr_mean": 0.8311911164369546,
+      "rr_median": 0.8229934020701825,
+      "rr_sd": 0.10714755013139224,
+      "rr_eti89": [
+        0.670423407264133,
+        1.0164004891219434
+      ],
+      "log_rr_mean": -0.19312022681469715,
+      "log_rr_sd": 0.12817934209846474,
+      "p_rr_lt_1": 0.93025,
+      "p_rr_lt_0.9": 0.75325,
+      "p_rr_lt_0.8": 0.40875,
+      "converged": true,
+      "n_divergences": 0,
+      "trend_mean": -0.021084620158323606,
+      "trend_sd": 0.056554481028449524,
+      "corr_log_rr_trend": -0.8665370932933419
+    },
+    "skeptical": {
+      "rr_mean": 0.9290080446898777,
+      "rr_median": 0.9251280867071812,
+      "rr_sd": 0.07606003173492104,
+      "rr_eti89": [
+        0.8136318317613077,
+        1.0553320076001693
+      ],
+      "log_rr_mean": -0.07698083488989993,
+      "log_rr_sd": 0.08178084742994034,
+      "p_rr_lt_1": 0.8225,
+      "p_rr_lt_0.9": 0.36625,
+      "p_rr_lt_0.8": 0.0365,
+      "converged": true,
+      "n_divergences": 0,
+      "trend_mean": -0.0654667714511587,
+      "trend_sd": 0.04259752070928906,
+      "corr_log_rr_trend": -0.7480817991613976
+    }
+  },
+  "effect_prior_removed_estimate": {
+    "log_rr_mean": -0.20670482114409144,
+    "log_rr_se": 0.13261097246035664,
+    "rr": 0.8132596716205982,
+    "rr_approx_eti89": [
+      0.6579391904816947,
+      1.005246842037516
+    ]
+  },
+  "informative_prior_share_of_precision": 0.637492944928278,
+  "tipping_points": {
+    "skeptic_sd_needed_for_P_rr_lt_1_ge_0.9": 0.19174937850549242,
+    "skeptic_sd_needed_for_P_rr_lt_1_ge_0.95": null,
+    "max_attainable_P_rr_lt_1_skeptic_centred_at_1": 0.9404050593320824
+  }
+}

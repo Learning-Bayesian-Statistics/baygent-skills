@@ -1,0 +1,32 @@
+{
+  "convergence": {
+    "rating": "excellent",
+    "problematic_params": []
+  },
+  "loo": {
+    "rating": "poor",
+    "pareto_k": {
+      "max": 0.7061633075512175,
+      "n_bad": 1,
+      "n_marginal": 2,
+      "n_nonfinite": 0,
+      "ok": false
+    }
+  },
+  "posterior_predictive": {
+    "available": true
+  },
+  "calibration": {
+    "rating": "poor",
+    "diagnosis": "over-confident (predictions too certain)"
+  },
+  "summary": {
+    "convergence": "All convergence diagnostics passed (R-hat \u2264 1.01, ESS adequate, no divergences).",
+    "loo": "LOO Pareto-k: poor.",
+    "calibration": "Calibration is poor \u2014 over-confident (predictions too certain)."
+  },
+  "next_steps": [
+    "Calibration is over-confident \u2014 likelihood is too narrow for the data. Consider StudentT for continuous outcomes with heavy tails, NegBinomial for overdispersed counts, or hierarchical structure if groups have distinct variance.",
+    "LOO Pareto-k > 0.7 for some observations \u2014 these points are highly influential. Inspect them (often outliers or high-leverage), consider a more robust likelihood (StudentT), or refit excluding them to test sensitivity. Use az.loo(idata, pointwise=True) and az.plot_khat(loo)."
+  ]
+}

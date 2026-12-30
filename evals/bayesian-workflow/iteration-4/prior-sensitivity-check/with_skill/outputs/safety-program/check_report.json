@@ -1,0 +1,38 @@
+{
+  "convergence": {
+    "rating": "excellent",
+    "problematic_params": []
+  },
+  "loo": {
+    "rating": "excellent",
+    "pareto_k": {
+      "max": 0.3389187727546776,
+      "n_bad": 0,
+      "n_marginal": 0,
+      "n_nonfinite": 0,
+      "ok": true
+    }
+  },
+  "posterior_predictive": {
+    "available": true
+  },
+  "calibration": {
+    "rating": "excellent",
+    "diagnosis": "well-calibrated"
+  },
+  "psense": {
+    "rating": "strong sensitivity",
+    "flagged_params": [
+      "nb_alpha"
+    ]
+  },
+  "summary": {
+    "convergence": "All convergence diagnostics passed (R-hat \u2264 1.01, ESS adequate, no divergences).",
+    "loo": "LOO Pareto-k: excellent.",
+    "calibration": "Calibration is excellent \u2014 well-calibrated.",
+    "psense": "Prior sensitivity: strong sensitivity (flagged: nb_alpha)."
+  },
+  "next_steps": [
+    "Strong prior sensitivity on nb_alpha \u2014 either justify the informative prior explicitly with domain knowledge, or widen it and refit. Report both versions if the substantive conclusion changes."
+  ]
+}

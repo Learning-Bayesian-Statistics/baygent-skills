@@ -1,0 +1,111 @@
+{
+  "compare": [
+    {
+      "model": "hierarchical",
+      "rank": 0,
+      "elpd_diff": 0.0,
+      "dse": 0.0,
+      "p_worse": null,
+      "diag_diff": "",
+      "diag_elpd": "",
+      "p": 33.69335256194067,
+      "elpd": 211.92997797057308,
+      "se": 15.82695659685478,
+      "weight": 0.9932845484335735
+    },
+    {
+      "model": "pooled",
+      "rank": 1,
+      "elpd_diff": -264.0176666317235,
+      "dse": 17.600318713693124,
+      "p_worse": 1.0,
+      "diag_diff": "",
+      "diag_elpd": "",
+      "p": 4.255000783249924,
+      "elpd": -52.08768866115045,
+      "se": 16.034315541801046,
+      "weight": 0.0067154515664265375
+    }
+  ],
+  "loo": {
+    "pooled": {
+      "max_k_before_correction": 0.28539851674309763,
+      "n_k_above_good_k_before_correction": 0,
+      "elpd": -52.08768866115045,
+      "se": 16.034315541801046,
+      "p_loo": 4.255000783249924,
+      "n": 510,
+      "good_k": 0.7,
+      "max_k": 0.28539851674309763,
+      "n_k_above_good_k": 0,
+      "idx_k_above_good_k": []
+    },
+    "hierarchical": {
+      "max_k_before_correction": 0.762064177688628,
+      "n_k_above_good_k_before_correction": 1,
+      "elpd": 211.92997797057308,
+      "se": 15.82695659685478,
+      "p_loo": 33.69335256194067,
+      "n": 510,
+      "good_k": 0.7,
+      "max_k": 0.6769543612626215,
+      "n_k_above_good_k": 0,
+      "idx_k_above_good_k": []
+    }
+  },
+  "predictive_metrics": {
+    "pooled": {
+      "loo_rmse_log": 0.27,
+      "loo_rmse_log_se": 0.0084,
+      "loo_mae_log": 0.21,
+      "loo_mae_log_se": 0.0071,
+      "loo_crps": -0.1508393188837377,
+      "loo_crps_se": 0.004784499981872794,
+      "loo_median_ape_pct": 17.581852041512896
+    },
+    "hierarchical": {
+      "loo_rmse_log": 0.16,
+      "loo_rmse_log_se": 0.0049,
+      "loo_mae_log": 0.13,
+      "loo_mae_log_se": 0.0042,
+      "loo_crps": -0.09027313752106028,
+      "loo_crps_se": 0.002783323564245504,
+      "loo_median_ape_pct": 10.387665803797915
+    }
+  },
+  "crps_difference": {
+    "best_minus_worst_mean": 0.0605661813626774,
+    "se": 0.004494174352429292,
+    "note": "CRPS here is negated (higher = better); positive = best model better. SE treats observations as independent (grouped data: see clustered SE)."
+  },
+  "pointwise": {
+    "share_obs_best_better": 0.8431372549019608,
+    "elpd_diff_per_obs": 0.5176816992778892,
+    "by_group_size": [
+      {
+        "bucket": "1-3",
+        "count": 10,
+        "mean": -0.108,
+        "sum": -1.078
+      },
+      {
+        "bucket": "4-10",
+        "count": 117,
+        "mean": 0.656,
+        "sum": 76.762
+      },
+      {
+        "bucket": "11-30",
+        "count": 155,
+        "mean": 0.547,
+        "sum": 84.728
+      },
+      {
+        "bucket": "31+",
+        "count": 228,
+        "mean": 0.454,
+        "sum": 103.606
+      }
+    ]
+  }
+}

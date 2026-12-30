@@ -1,0 +1,78 @@
+{
+  "treatment_effect": {
+    "mean": -5.9857246210096555,
+    "sd": 1.5344156616622289,
+    "median": -5.985739182948919,
+    "eti_89": [
+      -8.446810111877328,
+      -3.5071386582092887
+    ],
+    "eti_95": [
+      -9.054721480985371,
+      -2.9965343297290077
+    ],
+    "eti_50": [
+      -7.0099236786108525,
+      -4.95789224027512
+    ],
+    "P(effect<0)": 1.0,
+    "P(effect<-5)": 0.740875,
+    "P(effect<-10)": 0.004875,
+    "P(effect<0)_words": "more than 99 in 100",
+    "P(effect<-5)_words": "about 74 in 100",
+    "P(effect<-10)_words": "fewer than 1 in 100"
+  },
+  "controlled_below_140": {
+    "method": "posterior expected share: mean over patients of Normal CDF((140 - mu_i)/sigma)",
+    "drug_mean": 0.35301421006604977,
+    "drug_eti_89": [
+      0.2991507725423844,
+      0.40755924610155386
+    ],
+    "placebo_mean": 0.1924949707363566,
+    "placebo_eti_89": [
+      0.1486469160614893,
+      0.238984971028112
+    ],
+    "difference_mean": 0.16051923932969314,
+    "difference_eti_89": [
+      0.09439610405361956,
+      0.22691926892448042
+    ],
+    "nnt_from_mean_difference": 6.229782823391552,
+    "nnt_eti_89": [
+      4.406853695958398,
+      10.593657546199864
+    ],
+    "simulation_crosscheck_means": {
+      "drug": 0.35297421874999996,
+      "placebo": 0.19223515624999998
+    }
+  },
+  "checks": {
+    "ols_treatment_effect": -5.930370963921748,
+    "ols_se": 1.5990336361319604,
+    "ols_baseline_slope": 0.7205627442915861,
+    "posterior_minus_ols": -0.05535365708790785,
+    "parity_ok": true,
+    "true_treatment_effect": -8.0,
+    "true_value_posterior_percentile": 0.092625,
+    "true_value_in_eti_89": true,
+    "true_value_in_eti_95": true,
+    "true_baseline_slope": 0.7461139896373057
+  },
+  "sampling": {
+    "chains": 4,
+    "draws_per_chain": 2000,
+    "tune": 1000,
+    "random_seed": 1578,
+    "sampler": "nutpie (low_rank_modified_mass_matrix=True)",
+    "versions": {
+      "pymc": "6.3.2",
+      "arviz_stats": "1.3.3",
+      "arviz_plots": "1.3.2",
+      "nutpie": "0.16.11",
+      "preliz": "0.28.0"
+    }
+  }
+}

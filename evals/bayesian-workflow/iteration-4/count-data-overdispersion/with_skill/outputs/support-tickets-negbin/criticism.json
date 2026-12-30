@@ -1,0 +1,507 @@
+{
+  "poisson": {
+    "ppc_tstats": {
+      "mean": {
+        "observed": 11.561,
+        "replicated_89_eti": [
+          11.011,
+          12.15
+        ],
+        "p_rep_ge_obs": 0.501
+      },
+      "var_to_mean": {
+        "observed": 7.598,
+        "replicated_89_eti": [
+          4.398,
+          6.464
+        ],
+        "p_rep_ge_obs": 0.003
+      },
+      "max": {
+        "observed": 53.0,
+        "replicated_89_eti": [
+          38.0,
+          52.0
+        ],
+        "p_rep_ge_obs": 0.039
+      },
+      "n_days_ge_30": {
+        "observed": 10.0,
+        "replicated_89_eti": [
+          7.0,
+          14.0
+        ],
+        "p_rep_ge_obs": 0.653
+      },
+      "n_days_ge_40": {
+        "observed": 6.0,
+        "replicated_89_eti": [
+          0.0,
+          5.0
+        ],
+        "p_rep_ge_obs": 0.025
+      },
+      "n_zero_days": {
+        "observed": 1.0,
+        "replicated_89_eti": [
+          0.0,
+          1.0
+        ],
+        "p_rep_ge_obs": 0.086
+      },
+      "weekend_mean": {
+        "observed": 5.8,
+        "replicated_89_eti": [
+          5.14,
+          6.66
+        ],
+        "p_rep_ge_obs": 0.556
+      }
+    },
+    "residuals": {
+      "post_release_days": {
+        "n": 16,
+        "mean": 0.946,
+        "se": 0.436
+      },
+      "other_non_release_days": {
+        "n": 148,
+        "mean": -0.215,
+        "se": 0.125
+      },
+      "release_days": {
+        "n": 16,
+        "mean": -0.059,
+        "se": 0.526
+      },
+      "time_spearman_rho": 0.088,
+      "time_spearman_p": 0.2389,
+      "time_ols_slope_per_sd": 0.144,
+      "acf_lag1": 0.011,
+      "acf_lag7": -0.113,
+      "acf_2se_band": 0.149,
+      "first_half_mean": {
+        "n": 90,
+        "mean": -0.142,
+        "se": 0.186
+      },
+      "second_half_mean": {
+        "n": 90,
+        "mean": -0.055,
+        "se": 0.155
+      }
+    },
+    "days_loo_pit_gt_0.99": [
+      {
+        "date": "2026-05-14",
+        "day_of_week": "Thu",
+        "release": 1,
+        "post_release": 0,
+        "tickets": 45,
+        "mu_mean": 31.3,
+        "loo_pit": 0.9933,
+        "pareto_k": 0.51
+      },
+      {
+        "date": "2026-05-29",
+        "day_of_week": "Fri",
+        "release": 0,
+        "post_release": 1,
+        "tickets": 22,
+        "mu_mean": 10.7,
+        "loo_pit": 0.9995,
+        "pareto_k": 0.181
+      },
+      {
+        "date": "2026-06-02",
+        "day_of_week": "Tue",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 24,
+        "mu_mean": 11.5,
+        "loo_pit": 0.9993,
+        "pareto_k": 0.317
+      },
+      {
+        "date": "2026-06-04",
+        "day_of_week": "Thu",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 20,
+        "mu_mean": 10.9,
+        "loo_pit": 0.9938,
+        "pareto_k": 0.194
+      },
+      {
+        "date": "2026-06-23",
+        "day_of_week": "Tue",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 20,
+        "mu_mean": 11.5,
+        "loo_pit": 0.995,
+        "pareto_k": 0.244
+      },
+      {
+        "date": "2026-06-28",
+        "day_of_week": "Sun",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 12,
+        "mu_mean": 5.5,
+        "loo_pit": 0.9913,
+        "pareto_k": 0.32
+      },
+      {
+        "date": "2026-06-29",
+        "day_of_week": "Mon",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 19,
+        "mu_mean": 9.5,
+        "loo_pit": 0.9978,
+        "pareto_k": 0.104
+      },
+      {
+        "date": "2026-07-08",
+        "day_of_week": "Wed",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 42,
+        "mu_mean": 13.0,
+        "loo_pit": 0.9999,
+        "pareto_k": 0.453
+      },
+      {
+        "date": "2026-07-09",
+        "day_of_week": "Thu",
+        "release": 1,
+        "post_release": 0,
+        "tickets": 53,
+        "mu_mean": 31.3,
+        "loo_pit": 0.9998,
+        "pareto_k": 0.706
+      },
+      {
+        "date": "2026-07-14",
+        "day_of_week": "Tue",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 23,
+        "mu_mean": 11.5,
+        "loo_pit": 0.9998,
+        "pareto_k": 0.299
+      },
+      {
+        "date": "2026-07-19",
+        "day_of_week": "Sun",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 13,
+        "mu_mean": 5.5,
+        "loo_pit": 0.9969,
+        "pareto_k": 0.353
+      },
+      {
+        "date": "2026-07-24",
+        "day_of_week": "Fri",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 19,
+        "mu_mean": 10.7,
+        "loo_pit": 0.9927,
+        "pareto_k": 0.13
+      },
+      {
+        "date": "2026-08-20",
+        "day_of_week": "Thu",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 21,
+        "mu_mean": 10.9,
+        "loo_pit": 0.9971,
+        "pareto_k": 0.215
+      },
+      {
+        "date": "2026-09-01",
+        "day_of_week": "Tue",
+        "release": 1,
+        "post_release": 0,
+        "tickets": 48,
+        "mu_mean": 33.0,
+        "loo_pit": 0.9964,
+        "pareto_k": 0.288
+      },
+      {
+        "date": "2026-09-02",
+        "day_of_week": "Wed",
+        "release": 0,
+        "post_release": 1,
+        "tickets": 29,
+        "mu_mean": 13.0,
+        "loo_pit": 0.9999,
+        "pareto_k": 0.217
+      },
+      {
+        "date": "2026-09-28",
+        "day_of_week": "Mon",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 24,
+        "mu_mean": 9.5,
+        "loo_pit": 0.9998,
+        "pareto_k": 0.216
+      },
+      {
+        "date": "2026-09-30",
+        "day_of_week": "Wed",
+        "release": 0,
+        "post_release": 1,
+        "tickets": 23,
+        "mu_mean": 13.0,
+        "loo_pit": 0.9946,
+        "pareto_k": 0.115
+      },
+      {
+        "date": "2026-10-14",
+        "day_of_week": "Wed",
+        "release": 0,
+        "post_release": 1,
+        "tickets": 28,
+        "mu_mean": 13.0,
+        "loo_pit": 0.9996,
+        "pareto_k": 0.199
+      }
+    ]
+  },
+  "negbin": {
+    "ppc_tstats": {
+      "mean": {
+        "observed": 11.561,
+        "replicated_89_eti": [
+          10.578,
+          12.817
+        ],
+        "p_rep_ge_obs": 0.533
+      },
+      "var_to_mean": {
+        "observed": 7.598,
+        "replicated_89_eti": [
+          5.49,
+          12.706
+        ],
+        "p_rep_ge_obs": 0.589
+      },
+      "max": {
+        "observed": 53.0,
+        "replicated_89_eti": [
+          45.0,
+          96.0
+        ],
+        "p_rep_ge_obs": 0.785
+      },
+      "n_days_ge_30": {
+        "observed": 10.0,
+        "replicated_89_eti": [
+          5.0,
+          14.0
+        ],
+        "p_rep_ge_obs": 0.436
+      },
+      "n_days_ge_40": {
+        "observed": 6.0,
+        "replicated_89_eti": [
+          1.0,
+          9.0
+        ],
+        "p_rep_ge_obs": 0.29
+      },
+      "n_zero_days": {
+        "observed": 1.0,
+        "replicated_89_eti": [
+          0.0,
+          3.0
+        ],
+        "p_rep_ge_obs": 0.502
+      },
+      "weekend_mean": {
+        "observed": 5.8,
+        "replicated_89_eti": [
+          4.94,
+          7.2
+        ],
+        "p_rep_ge_obs": 0.592
+      }
+    },
+    "residuals": {
+      "post_release_days": {
+        "n": 16,
+        "mean": 0.612,
+        "se": 0.239
+      },
+      "other_non_release_days": {
+        "n": 148,
+        "mean": -0.071,
+        "se": 0.082
+      },
+      "release_days": {
+        "n": 16,
+        "mean": 0.083,
+        "se": 0.207
+      },
+      "time_spearman_rho": 0.086,
+      "time_spearman_p": 0.2496,
+      "time_ols_slope_per_sd": 0.103,
+      "acf_lag1": 0.025,
+      "acf_lag7": -0.118,
+      "acf_2se_band": 0.149,
+      "first_half_mean": {
+        "n": 90,
+        "mean": -0.032,
+        "se": 0.116
+      },
+      "second_half_mean": {
+        "n": 90,
+        "mean": 0.039,
+        "se": 0.093
+      }
+    },
+    "days_loo_pit_gt_0.99": [
+      {
+        "date": "2026-07-08",
+        "day_of_week": "Wed",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 42,
+        "mu_mean": 13.4,
+        "loo_pit": 0.9994,
+        "pareto_k": 0.577
+      },
+      {
+        "date": "2026-09-28",
+        "day_of_week": "Mon",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 24,
+        "mu_mean": 9.5,
+        "loo_pit": 0.9923,
+        "pareto_k": 0.218
+      }
+    ]
+  },
+  "negbin_ext": {
+    "ppc_tstats": {
+      "mean": {
+        "observed": 11.561,
+        "replicated_89_eti": [
+          10.611,
+          12.794
+        ],
+        "p_rep_ge_obs": 0.545
+      },
+      "var_to_mean": {
+        "observed": 7.598,
+        "replicated_89_eti": [
+          5.722,
+          12.516
+        ],
+        "p_rep_ge_obs": 0.622
+      },
+      "max": {
+        "observed": 53.0,
+        "replicated_89_eti": [
+          46.0,
+          94.0
+        ],
+        "p_rep_ge_obs": 0.796
+      },
+      "n_days_ge_30": {
+        "observed": 10.0,
+        "replicated_89_eti": [
+          6.0,
+          14.0
+        ],
+        "p_rep_ge_obs": 0.489
+      },
+      "n_days_ge_40": {
+        "observed": 6.0,
+        "replicated_89_eti": [
+          2.0,
+          9.0
+        ],
+        "p_rep_ge_obs": 0.305
+      },
+      "n_zero_days": {
+        "observed": 1.0,
+        "replicated_89_eti": [
+          0.0,
+          3.0
+        ],
+        "p_rep_ge_obs": 0.498
+      },
+      "weekend_mean": {
+        "observed": 5.8,
+        "replicated_89_eti": [
+          4.919,
+          7.08
+        ],
+        "p_rep_ge_obs": 0.578
+      }
+    },
+    "residuals": {
+      "post_release_days": {
+        "n": 16,
+        "mean": 0.073,
+        "se": 0.24
+      },
+      "other_non_release_days": {
+        "n": 148,
+        "mean": -0.012,
+        "se": 0.084
+      },
+      "release_days": {
+        "n": 16,
+        "mean": 0.069,
+        "se": 0.214
+      },
+      "time_spearman_rho": 0.018,
+      "time_spearman_p": 0.8123,
+      "time_ols_slope_per_sd": 0.026,
+      "acf_lag1": 0.01,
+      "acf_lag7": -0.11,
+      "acf_2se_band": 0.149,
+      "first_half_mean": {
+        "n": 90,
+        "mean": 0.029,
+        "se": 0.118
+      },
+      "second_half_mean": {
+        "n": 90,
+        "mean": -0.023,
+        "se": 0.091
+      }
+    },
+    "days_loo_pit_gt_0.99": [
+      {
+        "date": "2026-07-08",
+        "day_of_week": "Wed",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 42,
+        "mu_mean": 11.8,
+        "loo_pit": 0.9996,
+        "pareto_k": 0.463
+      },
+      {
+        "date": "2026-09-28",
+        "day_of_week": "Mon",
+        "release": 0,
+        "post_release": 0,
+        "tickets": 24,
+        "mu_mean": 10.1,
+        "loo_pit": 0.9905,
+        "pareto_k": 0.32
+      }
+    ]
+  }
+}

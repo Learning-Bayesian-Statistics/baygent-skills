@@ -1,0 +1,114 @@
+{
+  "metadata": {
+    "skill_name": "bayesian-workflow",
+    "iteration": 4,
+    "configurations": [
+      "with_skill"
+    ],
+    "runs_per_configuration": 1,
+    "skill_version": "1.6 (pre-release draft)",
+    "grader": "independent subagent following skill-creator agents/grader.md; graded from output files (no transcripts)",
+    "environment": "PyMC 6.3.2 / ArviZ 1.3; no PyMC 5 runs"
+  },
+  "runs": [
+    {
+      "eval_name": "count-data-overdispersion",
+      "configuration": "with_skill",
+      "passed": 11,
+      "total": 11,
+      "pass_rate": 1.0
+    },
+    {
+      "eval_name": "hierarchical-schools",
+      "configuration": "with_skill",
+      "passed": 11,
+      "total": 11,
+      "pass_rate": 1.0
+    },
+    {
+      "eval_name": "logistic-regression-churn",
+      "configuration": "with_skill",
+      "passed": 15,
+      "total": 15,
+      "pass_rate": 1.0
+    },
+    {
+      "eval_name": "model-comparison-houses",
+      "configuration": "with_skill",
+      "passed": 6,
+      "total": 8,
+      "pass_rate": 0.75
+    },
+    {
+      "eval_name": "prior-elicitation-report",
+      "configuration": "with_skill",
+      "passed": 9,
+      "total": 10,
+      "pass_rate": 0.9
+    },
+    {
+      "eval_name": "prior-sensitivity-check",
+      "configuration": "with_skill",
+      "passed": 14,
+      "total": 14,
+      "pass_rate": 1.0
+    },
+    {
+      "eval_name": "troubleshooting-divergences",
+      "configuration": "with_skill",
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "passed": 74,
+      "total": 77,
+      "pass_rate": 0.961
+    }
+  },
+  "comparison_with_iteration_3": {
+    "scope": "the 6 scenarios graded in both iterations (prior-sensitivity-check was not graded in iteration 3)",
+    "unchanged_assertions": {
+      "n": 58,
+      "iteration_4_passed": 55,
+      "iteration_3_passed": 52
+    },
+    "assertions_rewritten_for_iteration_4": {
+      "n": 5,
+      "iteration_4_passed": 5,
+      "note": "94% HDI, hardcoded-chains and seed-style assertions rewritten after the relax-the-rules decision; not comparable with iteration 3"
+    },
+    "caveat": "not a skill effect: 3 of the 5 gains are the companion-notes-file assertion, failed in iteration 3 because subagents could not write files and passed in iteration 4 because the orchestrator saved each report; net of that 52 vs 52 (2 gains in prior-elicitation-report, 2 losses in model-comparison-houses), one run per configuration"
+  },
+  "stale_assertions": [
+    {
+      "eval_name": "model-comparison-houses",
+      "text": "Interprets ELPD difference using magnitude thresholds (2x or 4x dse)",
+      "why": "the skill says not to reduce the decision to a fixed threshold on elpd_diff / dse; the run followed the skill"
+    },
+    {
+      "eval_name": "prior-elicitation-report",
+      "text": "Recommends conda-forge or mamba-forge for PyMC installation (not pip)",
+      "why": "SKILL.md now allows conda-forge or uv/pip; the prompt does not ask for install advice"
+    }
+  ],
+  "pass_rate_excluding_stale": 0.987,
+  "real_misses": [
+    {
+      "eval_name": "model-comparison-houses",
+      "text": "Suggests preferring the simpler model if models are indistinguishable",
+      "note": "model-comparison.md says to prefer the simpler / better-calibrated / more defensible model when ELPD is close; the run recommended the hierarchical model in the indistinguishable leave-neighborhood-out case without saying which criterion decided it"
+    }
+  ],
+  "non_discriminating": [
+    "Samples with at least 2 chains",
+    "sample_prior_predictive / sample_posterior_predictive calls",
+    "summary / trace plot calls",
+    "Intervals with stated probability and kind"
+  ],
+  "limitations": [
+    "assertions check workflow adherence, not correctness: none compares estimates with the simulated truth (recovery is reported by the runs in README.md, not graded)"
+  ]
+}

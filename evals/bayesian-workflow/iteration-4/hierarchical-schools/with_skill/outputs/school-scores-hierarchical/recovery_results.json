@@ -1,0 +1,28 @@
+{
+  "n_datasets": 50,
+  "chains": 2,
+  "draws_per_chain": 1000,
+  "seed": 2484,
+  "total_divergences": 0,
+  "truth": {
+    "mu": 62.0,
+    "sigma_school": 5.0,
+    "sigma_student": 10.0,
+    "icc": 0.2
+  },
+  "coverage_89eti": {
+    "mu": 0.92,
+    "sigma_school": 0.82,
+    "sigma_student": 0.86,
+    "icc": 0.82,
+    "theta": 0.8746666666666667
+  },
+  "coverage_mc_se_per_param": 0.044249293779675174,
+  "mean_of_posterior_means": {
+    "mu": 61.74522239996671,
+    "sigma_school": 5.013329633806722,
+    "sigma_student": 9.976344316404225,
+    "icc": 0.20869253302174873
+  },
+  "note": "theta coverage pools 15 schools x N_REP datasets; schools within a dataset are not independent"
+}

@@ -1,0 +1,1 @@
+{"mu":{"prior":0.022,"likelihood":0.051,"diagnosis":"\u2713"},"sigma_school":{"prior":0.281,"likelihood":0.099,"diagnosis":"potential prior-data conflict"},"sigma_student":{"prior":0.014,"likelihood":0.204,"diagnosis":"\u2713"},"icc":{"prior":0.293,"likelihood":0.132,"diagnosis":"potential prior-data conflict"}}

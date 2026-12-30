@@ -1,0 +1,26 @@
+{
+  "mean_percentile": {
+    "mu": 0.940125,
+    "tau": 0.236125
+  },
+  "tail_share_10pct": {
+    "mu": {
+      "n_divergent": 1,
+      "n_distinct": 1,
+      "low": 0.0,
+      "high": 1.0,
+      "expected_if_scattered": 0.1,
+      "p_low": 1.0,
+      "p_high": 0.1
+    },
+    "tau": {
+      "n_divergent": 1,
+      "n_distinct": 1,
+      "low": 0.0,
+      "high": 0.0,
+      "expected_if_scattered": 0.1,
+      "p_low": 1.0,
+      "p_high": 1.0
+    }
+  }
+}

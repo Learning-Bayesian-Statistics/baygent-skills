@@ -1,0 +1,103 @@
+{
+  "n_days": 180,
+  "date_range": [
+    "2026-04-27",
+    "2026-10-23"
+  ],
+  "mean": 11.56,
+  "variance": 88.34,
+  "variance_to_mean": 7.64,
+  "share_days_5_to_15": 0.606,
+  "n_days_ge_40": 6,
+  "max": 53,
+  "n_release_days": 16,
+  "by_release": {
+    "0": {
+      "count": 164,
+      "mean": 9.49,
+      "var": 37.1,
+      "max": 42
+    },
+    "1": {
+      "count": 16,
+      "mean": 32.81,
+      "var": 122.3,
+      "max": 53
+    }
+  },
+  "by_dow_non_release": {
+    "Mon": {
+      "count": 25,
+      "mean": 9.52,
+      "var": 21.84
+    },
+    "Tue": {
+      "count": 20,
+      "mean": 11.45,
+      "var": 32.16
+    },
+    "Wed": {
+      "count": 23,
+      "mean": 13.96,
+      "var": 92.32
+    },
+    "Thu": {
+      "count": 22,
+      "mean": 10.09,
+      "var": 23.9
+    },
+    "Fri": {
+      "count": 24,
+      "mean": 10.67,
+      "var": 25.36
+    },
+    "Sat": {
+      "count": 25,
+      "mean": 6.16,
+      "var": 11.47
+    },
+    "Sun": {
+      "count": 25,
+      "mean": 5.44,
+      "var": 10.67
+    }
+  },
+  "days_ge_40": [
+    {
+      "date": "2026-05-14",
+      "day_of_week": "Thu",
+      "release": 1,
+      "tickets": 45
+    },
+    {
+      "date": "2026-06-24",
+      "day_of_week": "Wed",
+      "release": 1,
+      "tickets": 44
+    },
+    {
+      "date": "2026-07-08",
+      "day_of_week": "Wed",
+      "release": 0,
+      "tickets": 42
+    },
+    {
+      "date": "2026-07-09",
+      "day_of_week": "Thu",
+      "release": 1,
+      "tickets": 53
+    },
+    {
+      "date": "2026-08-18",
+      "day_of_week": "Tue",
+      "release": 1,
+      "tickets": 42
+    },
+    {
+      "date": "2026-09-01",
+      "day_of_week": "Tue",
+      "release": 1,
+      "tickets": 48
+    }
+  ]
+}

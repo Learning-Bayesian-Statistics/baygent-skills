@@ -1,0 +1,25 @@
+{
+  "drug": {
+    "n": 80,
+    "sbp_pre_mean": 154.7,
+    "sbp_pre_sd": 10.5,
+    "sbp_post_mean": 144.6,
+    "sbp_post_sd": 12.1,
+    "change_mean": -10.1,
+    "change_sd": 9.4,
+    "share_post_below_140": 0.4
+  },
+  "placebo": {
+    "n": 80,
+    "sbp_pre_mean": 155.6,
+    "sbp_pre_sd": 9.2,
+    "sbp_post_mean": 151.1,
+    "sbp_post_sd": 12.5,
+    "change_mean": -4.4,
+    "change_sd": 11.4,
+    "share_post_below_140": 0.212
+  },
+  "raw_difference_in_mean_change": -5.7,
+  "pre_post_correlation": 0.57,
+  "missing_values": 0
+}

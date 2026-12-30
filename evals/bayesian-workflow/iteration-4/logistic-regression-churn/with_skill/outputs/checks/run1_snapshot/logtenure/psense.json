@@ -1,0 +1,1 @@
+{"intercept":{"prior":0.001,"likelihood":0.09,"diagnosis":"\u2713"},"beta[age]":{"prior":0.001,"likelihood":0.08,"diagnosis":"\u2713"},"beta[tenure_months]":{"prior":0.004,"likelihood":0.082,"diagnosis":"\u2713"},"beta[monthly_spend]":{"prior":0.002,"likelihood":0.079,"diagnosis":"\u2713"},"beta[support_tickets_last_90d]":{"prior":0.002,"likelihood":0.094,"diagnosis":"\u2713"}}

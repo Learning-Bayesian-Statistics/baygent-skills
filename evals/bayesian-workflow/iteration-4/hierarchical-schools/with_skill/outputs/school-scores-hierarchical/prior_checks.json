@@ -1,0 +1,30 @@
+{
+  "n_prior_draws": 1000,
+  "frac_scores_below_0": 0.01024,
+  "frac_scores_above_120": 0.01034,
+  "frac_scores_outside_0_120": 0.02058,
+  "score_quantiles_1_50_99": [
+    -0.3,
+    60.0,
+    120.6
+  ],
+  "sd_of_school_means_quantiles_3_50_97": [
+    2.63,
+    7.56,
+    18.3
+  ],
+  "prior_icc_quantiles_3_25_50_75_97": [
+    0.003,
+    0.045,
+    0.149,
+    0.387,
+    0.851
+  ],
+  "observed": {
+    "score_min_max": [
+      29.9,
+      103.7
+    ],
+    "sd_of_school_means": 6.778055964657343
+  }
+}

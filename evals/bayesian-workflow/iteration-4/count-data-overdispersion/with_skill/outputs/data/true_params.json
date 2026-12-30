@@ -1,0 +1,24 @@
+{
+  "intercept": 2.1972245773362196,
+  "dow_effect": {
+    "Mon": 0.3,
+    "Tue": 0.2,
+    "Wed": 0.15,
+    "Thu": 0.1,
+    "Fri": 0.0,
+    "Sat": -0.45,
+    "Sun": -0.3
+  },
+  "beta_release": 1.252762968495368,
+  "beta_post_release": 0.4054651081081644,
+  "trend_per_180_days": 0.22314355131420976,
+  "incident_effect": 1.252762968495368,
+  "nb_alpha": 8.0,
+  "beta_trend": 0.06441500062793117,
+  "overdispersion": 0.35355339059327373,
+  "incident_dates": [
+    "2026-07-08",
+    "2026-09-25"
+  ],
+  "data_seed": 3088
+}

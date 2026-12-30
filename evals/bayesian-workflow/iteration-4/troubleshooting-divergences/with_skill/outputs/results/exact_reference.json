@@ -1,0 +1,69 @@
+{
+  "exact_p_tau_lt_1": 0.20536949658970124,
+  "exact_tau_q05": 0.23970762890143607,
+  "longer_run_divergence_location": [
+    {
+      "seed": 1884,
+      "n_div": 32,
+      "tau": 0.135201171875,
+      "mu": 0.500310546875,
+      "tau_tail_share": {
+        "n_divergent": 32,
+        "n_distinct": 18,
+        "low": 0.71875,
+        "high": 0.0,
+        "expected_if_scattered": 0.1,
+        "p_low": 1.1336050640487944e-16,
+        "p_high": 1.0
+      },
+      "pct_repeated_per_chain": [
+        18.2,
+        13.5,
+        14.2,
+        16.2
+      ]
+    },
+    {
+      "seed": 1885,
+      "n_div": 37,
+      "tau": 0.09492989864864866,
+      "mu": 0.45336739864864856,
+      "tau_tail_share": {
+        "n_divergent": 37,
+        "n_distinct": 23,
+        "low": 0.7297297297297297,
+        "high": 0.0,
+        "expected_if_scattered": 0.1,
+        "p_low": 1.264461049149355e-19,
+        "p_high": 1.0
+      },
+      "pct_repeated_per_chain": [
+        15.3,
+        14.5,
+        16.5,
+        13.7
+      ]
+    },
+    {
+      "seed": 1886,
+      "n_div": 35,
+      "tau": 0.0727455357142857,
+      "mu": 0.40192053571428576,
+      "tau_tail_share": {
+        "n_divergent": 35,
+        "n_distinct": 16,
+        "low": 0.7142857142857143,
+        "high": 0.0,
+        "expected_if_scattered": 0.1,
+        "p_low": 6.685027361771192e-18,
+        "p_high": 1.0
+      },
+      "pct_repeated_per_chain": [
+        17.4,
+        19.7,
+        4.4,
+        19.0
+      ]
+    }
+  ]
+}

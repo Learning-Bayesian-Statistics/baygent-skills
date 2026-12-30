@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "Explicitly states that results are unreliable and should NOT be interpreted",
+      "passed": true,
+      "evidence": "answer.md Short answer item 1: 'Don't interpret this fit yet. It fails two checks'; Don't list: 'Report intervals from this fit.'"
+    },
+    {
+      "text": "Identifies all three symptoms: divergences, high R-hat, stuck chain",
+      "passed": true,
+      "evidence": "'47 / 4000 = 1.2% divergent draws', 'R-hat 1.03 is above the 1.01 bar', 'Those numbers fit a chain that got stuck for part of the run'; triage checks 'whether that chain is frozen'."
+    },
+    {
+      "text": "Suggests non-centered reparameterization as a fix",
+      "passed": true,
+      "evidence": "'The fix is a non-centered parameterization'; Fix A code: theta_raw = pm.Normal('theta_raw', 0, 1, dims='group'); theta = pm.Deterministic('theta', mu + sigma_group * theta_raw, ...). Backed by sweep_summary.csv (noncentered 0/10 fits with R-hat>1.01)."
+    },
+    {
+      "text": "Suggests increasing target_accept (to 0.95 or higher)",
+      "passed": true,
+      "evidence": "'plus target_accept=0.95 to clear stragglers'; 'The skill's first divergence fix is raising target_accept (0.95, then 0.99). It counts as a fix only if R-hat and ESS clear too.'"
+    },
+    {
+      "text": "Suggests checking for multimodality",
+      "passed": true,
+      "evidence": "Step 2 table row 'Multimodality: label switching, or a genuinely multimodal posterior' and Fix B: 'Run more chains (e.g. 8) to see how many regions they settle in.'"
+    },
+    {
+      "text": "Provides concrete Python/PyMC code examples for at least two fixes",
+      "passed": true,
+      "evidence": "Code block for non-centered parameterization and a pm.sample(nuts_sampler='nutpie', ..., target_accept=0.95, chains=4, random_seed=rng) block; plus runnable demo scripts (demo_model.py, ladder_rungs.py). Fixes B/C are prose only."
+    },
+    {
+      "text": "Mentions R-hat threshold of 1.01 (not 1.1 or other outdated thresholds)",
+      "passed": true,
+      "evidence": "'R-hat 1.03 is above the 1.01 bar'; Step 3: 'R-hat <= 1.01 and bulk/tail ESS >= 100 x chains'."
+    },
+    {
+      "text": "Suggests diagnostic visualization (pair plots, trace plots, or energy plots)",
+      "passed": true,
+      "evidence": "Triage code: azp.plot_rank(...), azp.plot_pair(..., visuals={'divergence': True}), azp.plot_energy(idata); figures/ has trace, rank, pair_divergences PNGs."
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "pass_rate": 1.0
+  }
+}

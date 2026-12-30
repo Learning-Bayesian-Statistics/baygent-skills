@@ -1,0 +1,85 @@
+{
+  "loo_compare": {
+    "ANCOVA, SD by arm": {
+      "rank": 0,
+      "elpd_diff": 0.0,
+      "dse": 0.0,
+      "p_worse": null,
+      "diag_diff": "",
+      "diag_elpd": "",
+      "p": 4.64,
+      "elpd": -599.12,
+      "se": 8.83,
+      "weight": 0.62
+    },
+    "elicited (primary)": {
+      "rank": 1,
+      "elpd_diff": -0.27,
+      "dse": 1.58,
+      "p_worse": 0.57,
+      "diag_diff": "|elpd_diff| < 4",
+      "diag_elpd": "",
+      "p": 3.65,
+      "elpd": -599.39,
+      "se": 8.91,
+      "weight": 0.37
+    },
+    "change-score": {
+      "rank": 2,
+      "elpd_diff": -5.21,
+      "dse": 3.59,
+      "p_worse": 0.93,
+      "diag_diff": "",
+      "diag_elpd": "",
+      "p": 2.94,
+      "elpd": -604.33,
+      "se": 9.36,
+      "weight": 0.02
+    }
+  },
+  "data_models": {
+    "change-score": {
+      "convergence_problems": false,
+      "seed": 2100,
+      "share_below_140_difference_mean": 0.14239716910363134,
+      "nnt_from_mean_difference": 7.0226115188584775,
+      "mean": -5.775881910827649,
+      "sd": 1.595692283492676,
+      "eti_89": [
+        -8.287378352235102,
+        -3.202053233632641
+      ],
+      "eti_95": [
+        -8.832842196445826,
+        -2.6252636363834467
+      ],
+      "P(effect<0)": 0.99975,
+      "P(effect<-5)": 0.6905
+    },
+    "ANCOVA, SD by arm": {
+      "convergence_problems": false,
+      "seed": 2014,
+      "share_below_140_difference_mean": 0.13801839413964198,
+      "nnt_from_mean_difference": 7.245411064471859,
+      "mean": -5.970013061280771,
+      "sd": 1.5816201409803436,
+      "eti_89": [
+        -8.51934695955954,
+        -3.4675828844334498
+      ],
+      "eti_95": [
+        -9.072038356726466,
+        -2.888353250176576
+      ],
+      "P(effect<0)": 0.99975,
+      "P(effect<-5)": 0.727875,
+      "sigma_placebo_mean": 11.111422834738107,
+      "sigma_drug_mean": 9.302995054958096,
+      "sd_ratio_drug_over_placebo_eti_89": [
+        0.6964041832853147,
+        1.0061020393952549
+      ],
+      "P(sd_drug<sd_placebo)": 0.938375
+    }
+  }
+}

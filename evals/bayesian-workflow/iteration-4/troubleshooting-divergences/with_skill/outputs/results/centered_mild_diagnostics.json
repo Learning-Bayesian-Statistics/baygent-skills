@@ -1,0 +1,75 @@
+{
+  "convergence": {
+    "all_ok": false,
+    "method": "arviz_stats.diagnose",
+    "rhat": {
+      "ok": false,
+      "max": 1.0297232661984626,
+      "problematic_params": [
+        "tau"
+      ]
+    },
+    "ess_bulk": {
+      "min": 245.2,
+      "threshold": 400,
+      "ok": false,
+      "problematic_params": [
+        "tau"
+      ]
+    },
+    "ess_tail": {
+      "min": 220.9,
+      "threshold": 400,
+      "ok": false,
+      "problematic_params": [
+        "tau"
+      ]
+    },
+    "divergences": {
+      "count": 1,
+      "pct": 0.03,
+      "ok": false
+    },
+    "treedepth": {
+      "stat_name": "maxdepth_reached",
+      "ok": true,
+      "n_max": 0,
+      "pct": 0.0
+    },
+    "bfmi": {
+      "ok": false,
+      "failed_chains": [
+        3
+      ]
+    }
+  },
+  "loo": {
+    "elpd": -30.520077648925866,
+    "se": 0.8163574104122269,
+    "p_loo": 1.1051062243189302,
+    "pareto_k": {
+      "max": 0.5927525541293514,
+      "n_bad": 0,
+      "n_marginal": 2,
+      "n_nonfinite": 0,
+      "ok": true
+    },
+    "computed": true
+  },
+  "posterior_predictive": {
+    "available": true,
+    "variables": [
+      "y"
+    ],
+    "observed_variables": [
+      "y"
+    ]
+  },
+  "overall": {
+    "ok": false,
+    "issues": [
+      "Convergence issues detected \u2014 results may be unreliable"
+    ],
+    "recommendation": "Address the following issues before interpreting results: Convergence issues detected \u2014 results may be unreliable"
+  }
+}

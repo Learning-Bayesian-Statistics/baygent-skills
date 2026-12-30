@@ -1,0 +1,24 @@
+{
+  "convergence": {
+    "rating": "fair",
+    "problematic_params": [
+      "divergences=9",
+      "low E-BFMI"
+    ]
+  },
+  "loo": {
+    "rating": "not computed",
+    "pareto_k": {}
+  },
+  "posterior_predictive": {
+    "available": false
+  },
+  "summary": {
+    "convergence": "Convergence is fair \u2014 flags on divergences=9, low E-BFMI. Inspect before trusting the posterior.",
+    "loo": "LOO Pareto-k: not computed."
+  },
+  "next_steps": [
+    "Divergences detected \u2014 reparameterize the affected component (non-centered for hierarchical scales; replace HalfCauchy with Gamma(2, ...) for scale priors) and increase target_accept to 0.95\u20130.99.",
+    "No posterior_predictive group found \u2014 run `pm.sample_posterior_predictive(idata)` and re-run diagnostics. Models without PPC cannot be model-criticized."
+  ]
+}

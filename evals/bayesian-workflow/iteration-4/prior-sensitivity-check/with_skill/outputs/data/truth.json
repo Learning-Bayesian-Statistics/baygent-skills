@@ -1,0 +1,15 @@
+{
+  "true_rate_ratio": 0.85,
+  "true_log_rr": -0.16251892949777494,
+  "realized_mean_log_rr_30_factories": -0.17394219333522418,
+  "sigma_effect": 0.1,
+  "sigma_factory": 0.35,
+  "baseline_rate_per_employee_month": 0.0028,
+  "season_amplitude": 0.1,
+  "trend_per_year": -0.03,
+  "nb_alpha": 10.0,
+  "program_start_month": 24,
+  "n_factories": 30,
+  "n_months": 48,
+  "random_seed": 2944
+}

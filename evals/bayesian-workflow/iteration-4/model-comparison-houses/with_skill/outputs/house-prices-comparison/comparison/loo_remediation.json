@@ -1,0 +1,46 @@
+{
+  "pooled": {
+    "psis_elpd": -52.08768866115045,
+    "flagged_obs": []
+  },
+  "hierarchical": {
+    "psis_elpd": 212.02339055652868,
+    "flagged_obs": [
+      498
+    ],
+    "moment_matched_elpd": 212.03631602601354,
+    "max_k_after_mm": 0.6769543612626215,
+    "reloo_elpd": 211.92997797057308,
+    "reloo_se": 15.82695659685478,
+    "reloo_refit_convergence": [
+      {
+        "n_train": 509,
+        "train_neighborhoods": 34,
+        "rhat_max": 1.0047871196825569,
+        "ess_tail_min": 1552.5950887628637,
+        "divergences": 0
+      }
+    ],
+    "per_obs": [
+      {
+        "obs": 498,
+        "neighborhood": "N33",
+        "k_psis": 0.762064177688628,
+        "k_after_mm": 0.43892370322867025,
+        "elpd_i_psis": 0.17055685688773625,
+        "elpd_i_mm": 0.18348232637259976,
+        "elpd_i_exact_reloo": 0.07714427093211973,
+        "elpd_i_analytic_marginal": 0.07813928623357391,
+        "elpd_i_mc_prior_effect": 0.09620245214091483,
+        "refit_convergence": {
+          "n_train": 509,
+          "train_neighborhoods": 34,
+          "rhat_max": 1.005074191478853,
+          "ess_tail_min": 1190.6073519371257,
+          "divergences": 0
+        },
+        "neighborhood_has_other_sales": false
+      }
+    ]
+  }
+}

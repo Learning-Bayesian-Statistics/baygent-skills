@@ -1,0 +1,34 @@
+{
+  "convergence": {
+    "rating": "fair",
+    "problematic_params": [
+      "divergences=1"
+    ]
+  },
+  "loo": {
+    "rating": "fair",
+    "pareto_k": {
+      "max": 0.5757733215686355,
+      "n_bad": 0,
+      "n_marginal": 3,
+      "n_nonfinite": 0,
+      "ok": true
+    }
+  },
+  "posterior_predictive": {
+    "available": true
+  },
+  "calibration": {
+    "rating": "excellent",
+    "diagnosis": "well-calibrated"
+  },
+  "summary": {
+    "convergence": "Convergence is fair \u2014 flags on divergences=1. Inspect before trusting the posterior.",
+    "loo": "LOO Pareto-k: fair.",
+    "calibration": "Calibration is excellent \u2014 well-calibrated."
+  },
+  "next_steps": [
+    "Divergences detected \u2014 reparameterize the affected component (non-centered for hierarchical scales; replace HalfCauchy with Gamma(2, ...) for scale priors) and increase target_accept to 0.95\u20130.99.",
+    "LOO Pareto-k between 0.5 and 0.7 for some observations \u2014 borderline. Identify the points and decide whether they're substantively important; consider a robust likelihood if they reflect a tail-heavy data process."
+  ]
+}

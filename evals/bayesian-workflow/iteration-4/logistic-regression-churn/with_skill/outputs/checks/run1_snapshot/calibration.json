@@ -1,0 +1,29 @@
+{
+  "variable": "churned",
+  "n_observations": 4000,
+  "pit_method": "loo_pit",
+  "uniformity_method": "pot_c",
+  "assessment": {
+    "uniformity_method": "pot_c",
+    "significance_level": 0.01,
+    "pit_p_value": 0.4612533468243299,
+    "coverage_p_value": 0.3574553426654286,
+    "pit_uniformity_passed": true,
+    "coverage_uniformity_passed": true,
+    "pit_ecdf_inside_bands": null,
+    "coverage_ecdf_inside_bands": null,
+    "well_calibrated": true,
+    "mean_coverage_deviation": -0.0005,
+    "calibration_diagnosis": "well-calibrated",
+    "pit_in_sample": false,
+    "loo_reliability": {
+      "max_khat": 0.2023,
+      "n_high_khat": 0,
+      "khat_threshold": 0.6971
+    }
+  },
+  "plots": {
+    "pit_ecdf": "churn-logistic/logtenure/pit_ecdf.png",
+    "coverage": "churn-logistic/logtenure/pit_coverage.png"
+  }
+}

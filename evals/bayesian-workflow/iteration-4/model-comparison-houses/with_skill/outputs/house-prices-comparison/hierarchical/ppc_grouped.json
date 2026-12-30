@@ -1,0 +1,10 @@
+{
+  "statistic": "SD across neighborhoods of mean log-price",
+  "observed": 0.27528766064257215,
+  "replicated_mean": 0.2761574987933678,
+  "replicated_eti89": [
+    0.25466127628417834,
+    0.2995053848339359
+  ],
+  "p_value_T_rep_ge_T_obs": 0.515
+}

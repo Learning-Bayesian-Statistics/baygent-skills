@@ -1,0 +1,67 @@
+{
+  "convergence": {
+    "all_ok": true,
+    "method": "arviz_stats.diagnose",
+    "rhat": {
+      "ok": true,
+      "max": null,
+      "problematic_params": []
+    },
+    "ess_bulk": {
+      "min": 3519.0,
+      "threshold": 400,
+      "ok": true,
+      "problematic_params": []
+    },
+    "ess_tail": {
+      "min": 3057.5,
+      "threshold": 400,
+      "ok": true,
+      "problematic_params": []
+    },
+    "divergences": {
+      "count": 0,
+      "pct": 0.0,
+      "ok": true
+    },
+    "treedepth": {
+      "stat_name": "maxdepth_reached",
+      "ok": true,
+      "n_max": 0,
+      "pct": 0.0
+    },
+    "bfmi": {
+      "ok": true,
+      "failed_chains": []
+    }
+  },
+  "loo": {
+    "elpd": -629.3740397103995,
+    "se": 32.15623567556891,
+    "p_loo": 24.07863041267389,
+    "pareto_k": {
+      "max": 0.7061633075512175,
+      "n_bad": 1,
+      "n_marginal": 2,
+      "n_nonfinite": 0,
+      "ok": false
+    },
+    "computed": true
+  },
+  "posterior_predictive": {
+    "available": true,
+    "variables": [
+      "tickets"
+    ],
+    "observed_variables": [
+      "tickets"
+    ]
+  },
+  "overall": {
+    "ok": false,
+    "issues": [
+      "1 observation(s) with Pareto k > 0.7"
+    ],
+    "recommendation": "Address the following issues before interpreting results: 1 observation(s) with Pareto k > 0.7"
+  }
+}

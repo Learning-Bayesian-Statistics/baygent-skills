@@ -1,0 +1,36 @@
+{
+  "convergence": {
+    "rating": "excellent",
+    "problematic_params": []
+  },
+  "loo": {
+    "rating": "excellent",
+    "pareto_k": {
+      "max": 0.3829256930583497,
+      "n_bad": 0,
+      "n_marginal": 0,
+      "n_nonfinite": 0,
+      "ok": true
+    }
+  },
+  "posterior_predictive": {
+    "available": true
+  },
+  "calibration": {
+    "rating": "excellent",
+    "diagnosis": "well-calibrated"
+  },
+  "psense": {
+    "rating": "moderate sensitivity",
+    "flagged_params": []
+  },
+  "summary": {
+    "convergence": "All convergence diagnostics passed (R-hat \u2264 1.01, ESS adequate, no divergences).",
+    "loo": "LOO Pareto-k: excellent.",
+    "calibration": "Calibration is excellent \u2014 well-calibrated.",
+    "psense": "Prior sensitivity: moderate sensitivity (flagged: none)."
+  },
+  "next_steps": [
+    "Moderate prior sensitivity on  \u2014 note in the report. Conclusions for those parameters depend partly on the prior."
+  ]
+}

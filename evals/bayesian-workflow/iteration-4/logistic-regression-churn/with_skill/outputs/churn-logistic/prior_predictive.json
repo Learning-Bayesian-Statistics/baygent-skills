@@ -1,0 +1,46 @@
+{
+  "linear|beta_sd=1.5": {
+    "churn_rate_q05_q50_q95": [
+      0.1439875,
+      0.3365,
+      0.5622625
+    ],
+    "mean_share_customers_p_lt1pct_or_gt99pct": 0.162663,
+    "share_datasets_with_gt25pct_near_deterministic": 0.236,
+    "share_datasets_rate_outside_2_80pct": 0.0,
+    "P_any_perSD_oddsratio_gt_20": 0.198
+  },
+  "linear|beta_sd=1.0": {
+    "churn_rate_q05_q50_q95": [
+      0.1079875,
+      0.2885,
+      0.5232874999999999
+    ],
+    "mean_share_customers_p_lt1pct_or_gt99pct": 0.07199649999999999,
+    "share_datasets_with_gt25pct_near_deterministic": 0.036,
+    "share_datasets_rate_outside_2_80pct": 0.0,
+    "P_any_perSD_oddsratio_gt_20": 0.006
+  },
+  "logtenure|beta_sd=1.5": {
+    "churn_rate_q05_q50_q95": [
+      0.14650000000000002,
+      0.3385,
+      0.5206374999999999
+    ],
+    "mean_share_customers_p_lt1pct_or_gt99pct": 0.16498450000000003,
+    "share_datasets_with_gt25pct_near_deterministic": 0.236,
+    "share_datasets_rate_outside_2_80pct": 0.0,
+    "P_any_perSD_oddsratio_gt_20": 0.186
+  },
+  "logtenure|beta_sd=1.0": {
+    "churn_rate_q05_q50_q95": [
+      0.1047125,
+      0.295,
+      0.5582625
+    ],
+    "mean_share_customers_p_lt1pct_or_gt99pct": 0.073752,
+    "share_datasets_with_gt25pct_near_deterministic": 0.032,
+    "share_datasets_rate_outside_2_80pct": 0.0,
+    "P_any_perSD_oddsratio_gt_20": 0.01
+  }
+}

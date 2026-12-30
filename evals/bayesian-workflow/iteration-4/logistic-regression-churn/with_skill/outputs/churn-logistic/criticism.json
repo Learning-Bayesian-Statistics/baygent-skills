@@ -1,0 +1,97 @@
+{
+  "linear": {
+    "rhat_max_from_azs_summary": 1.0058097987180994,
+    "n_bins": 36,
+    "n_bins_extreme_ppp(<0.025 or >0.975)": 6,
+    "extreme_bins": [
+      {
+        "feature": "tenure_months",
+        "bin": 0,
+        "n": 541,
+        "x_mean": 2.0,
+        "observed_rate": 0.5065,
+        "predicted_rate": 0.3644,
+        "ppp": 0.0
+      },
+      {
+        "feature": "tenure_months",
+        "bin": 4,
+        "n": 296,
+        "x_mean": 12.9155,
+        "observed_rate": 0.2568,
+        "predicted_rate": 0.3258,
+        "ppp": 0.9935
+      },
+      {
+        "feature": "tenure_months",
+        "bin": 5,
+        "n": 464,
+        "x_mean": 17.0022,
+        "observed_rate": 0.2328,
+        "predicted_rate": 0.3,
+        "ppp": 0.998
+      },
+      {
+        "feature": "tenure_months",
+        "bin": 6,
+        "n": 331,
+        "x_mean": 22.0272,
+        "observed_rate": 0.1964,
+        "predicted_rate": 0.2618,
+        "ppp": 0.998
+      },
+      {
+        "feature": "tenure_months",
+        "bin": 7,
+        "n": 409,
+        "x_mean": 28.8142,
+        "observed_rate": 0.1711,
+        "predicted_rate": 0.2257,
+        "ppp": 0.994
+      },
+      {
+        "feature": "tenure_months",
+        "bin": 9,
+        "n": 395,
+        "x_mean": 61.8709,
+        "observed_rate": 0.1696,
+        "predicted_rate": 0.1056,
+        "ppp": 0.0005
+      }
+    ],
+    "max_abs_binned_residual": 0.14210957695738502
+  },
+  "logtenure": {
+    "rhat_max_from_azs_summary": 1.0025516534373207,
+    "n_bins": 36,
+    "n_bins_extreme_ppp(<0.025 or >0.975)": 0,
+    "extreme_bins": [],
+    "max_abs_binned_residual": 0.03846093732189226
+  },
+  "loo_compare": {
+    "logtenure": {
+      "rank": 0,
+      "elpd_diff": 0.0,
+      "dse": 0.0,
+      "p_worse": null,
+      "diag_diff": "",
+      "diag_elpd": "",
+      "p": 4.899008362,
+      "elpd": -2171.4673343562,
+      "se": 30.8345362793,
+      "weight": 1.0
+    },
+    "linear": {
+      "rank": 1,
+      "elpd_diff": -51.3505581189,
+      "dse": 8.6423101421,
+      "p_worse": 0.9999999986,
+      "diag_diff": "",
+      "diag_elpd": "",
+      "p": 5.4135409397,
+      "elpd": -2222.8178924751,
+      "se": 30.1906424794,
+      "weight": 0.0
+    }
+  }
+}

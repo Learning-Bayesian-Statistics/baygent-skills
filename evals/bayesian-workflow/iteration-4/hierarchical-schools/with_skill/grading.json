@@ -1,0 +1,65 @@
+{
+  "expectations": [
+    {
+      "text": "Builds a hierarchical/multilevel model with school-level and student-level parameters",
+      "passed": true,
+      "evidence": "models.py partial_pooling: mu, sigma_school, z_school (dims='school'), theta (dims='school'), sigma_student, likelihood Normal('score', mu=theta[school_idx], sigma=sigma_student, dims='student')."
+    },
+    {
+      "text": "Uses non-centered parameterization (mu_offset * sigma pattern or equivalent)",
+      "passed": true,
+      "evidence": "models.py: z_school = pm.Normal('z_school', 0, 1, dims='school'); theta = pm.Deterministic('theta', mu + sigma_school * z_school, dims='school')."
+    },
+    {
+      "text": "Calls pm.sample_prior_predictive() before inference",
+      "passed": true,
+      "evidence": "prior_check.py line 21: pm.sample_prior_predictive(draws=1000, random_seed=rng); run_all.sh runs prior_check.py before fit.py."
+    },
+    {
+      "text": "Calls pm.sample_posterior_predictive() after inference",
+      "passed": true,
+      "evidence": "fit.py line 33: pm.sample_posterior_predictive(idata, extend_inferencedata=True, random_seed=rng) after pm.sample."
+    },
+    {
+      "text": "Uses az.summary() or az.plot_trace() for convergence diagnostics",
+      "passed": true,
+      "evidence": "postprocess.py: azs.summary(dt, var_names=HYPER + ['theta']), azs.summary(dt) for max R-hat, azp.plot_trace and azp.plot_rank saved to trace.png/rank.png."
+    },
+    {
+      "text": "Includes shrinkage analysis showing small schools pulled toward grand mean",
+      "passed": true,
+      "evidence": "shrinkage.png; school_estimates.csv column shrinkage_weight_on_grand_mean (0.426 for 5-student S02); report: '5-student schools are pulled about 43% of the way toward the average school, the 30-student school about 12%'."
+    },
+    {
+      "text": "Computes ICC (intraclass correlation) or variance partition coefficient",
+      "passed": true,
+      "evidence": "models.py: pm.Deterministic('icc', sigma_school**2 / (sigma_school**2 + sigma_student**2)); summary.csv icc mean 0.228, ETI 0.104-0.385."
+    },
+    {
+      "text": "Uses coords and dims in the PyMC model definition",
+      "passed": true,
+      "evidence": "models.py: coords = {'school': schools, 'student': ...}; pm.Model(coords=coords); dims='school' / dims='student' on z_school, theta, school_idx, score."
+    },
+    {
+      "text": "Reports credible intervals with stated probability and kind for school-level estimates",
+      "passed": true,
+      "evidence": "Report school table column '89% ETI' for each school (e.g. S13 [53.2, 61.1]); school_estimates.csv partial_pooling_eti89_low/high."
+    },
+    {
+      "text": "Runs calibration checks using ArviZ (plot_ppc_pit or similar)",
+      "passed": true,
+      "evidence": "run_all.sh calls skill calibration_check.py (ArviZ LOO-PIT + azp.plot_ecdf_pit); calibration.json pit_method 'loo_pit', p=0.49, 'well-calibrated'; pit_ecdf.png present. SBC also run (sbc_results.json)."
+    },
+    {
+      "text": "Generates a companion analysis notes file (markdown) interpreting the results and diagnostics",
+      "passed": true,
+      "evidence": "school-scores-hierarchical/report.md (orchestrator-saved) covers convergence, PPC, calibration, psense, limitations."
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 0,
+    "total": 11,
+    "pass_rate": 1.0
+  }
+}

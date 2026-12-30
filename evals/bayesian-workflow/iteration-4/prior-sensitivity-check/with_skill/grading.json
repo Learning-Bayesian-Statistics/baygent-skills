@@ -1,0 +1,80 @@
+{
+  "expectations": [
+    {
+      "text": "Uses a count likelihood (Poisson or NegativeBinomial) with log-link",
+      "passed": true,
+      "evidence": "model.py: pm.NegativeBinomial('injuries', mu=pm.math.exp(log_mu), alpha=nb_alpha, ..., dims='obs') with log(employees) offset in log_mu."
+    },
+    {
+      "text": "Encodes an informative prior on the treatment effect reflecting the ~25% reduction belief",
+      "passed": true,
+      "evidence": "model.py EFFECT_PRIORS['informative'] = Normal(mu=log(0.75), sigma=0.10) on log_rr; report: '89% prior RR 0.64-0.88'."
+    },
+    {
+      "text": "Calls pm.sample_prior_predictive() before inference",
+      "passed": true,
+      "evidence": "fit_main.py line 38: prior_pred = pm.sample_prior_predictive(draws=1000, random_seed=rng) before pm.sample at line 71."
+    },
+    {
+      "text": "Samples with nutpie and low-rank adaptation (nuts_sampler_kwargs={\"low_rank_modified_mass_matrix\": True}), or states a reason not to",
+      "passed": true,
+      "evidence": "fit_main.py and sensitivity.py: pm.sample(nuts_sampler='nutpie', nuts_sampler_kwargs={'low_rank_modified_mass_matrix': True}, chains=4, ...)."
+    },
+    {
+      "text": "Calls pm.compute_log_likelihood(idata, model=model) after sampling",
+      "passed": true,
+      "evidence": "fit_main.py line 84: pm.compute_log_likelihood(idata, model=model) after pm.sample."
+    },
+    {
+      "text": "Calls pm.compute_log_prior(idata, model=model) after sampling",
+      "passed": true,
+      "evidence": "fit_main.py line 85: pm.stats.compute_log_prior(idata, model=model) (same function, pm.stats namespace) after sampling; sensitivity.py line 87 likewise."
+    },
+    {
+      "text": "Imports psense_summary from arviz_stats and runs it on the InferenceData",
+      "passed": true,
+      "evidence": "fit_main.py: import arviz_stats as azs; azs.psense_summary(idata, var_names=KEY_VARS, prior_var_names=TOP_LEVEL_PRIORS) and prior_var_names=['log_rr']; outputs psense.json, psense_effect_prior.json."
+    },
+    {
+      "text": "Interprets the psense_summary output — mentions CJS values or sensitivity diagnosis for the treatment effect parameter",
+      "passed": true,
+      "evidence": "Report psense table: rate_ratio prior CJS 0.097, likelihood 0.057, 'potential prior-data conflict' — matches psense.json {'rate_ratio': {'prior': 0.097, 'likelihood': 0.057}}."
+    },
+    {
+      "text": "Discusses whether the informative prior flags as sensitive and what that means for the conclusions",
+      "passed": true,
+      "evidence": "Report: 'The decision-relevant flag is the RR's CJS of 0.097, just under the harness cut-off ... essentially all of it comes from the effect prior (0.081)'; refits show direction robust (P(RR<1) >= 0.96 except skeptic 0.88) but magnitude prior-dependent (P(>=20% reduction) 0.68 vs 0.43)."
+    },
+    {
+      "text": "Does NOT reflexively weaken the prior just because sensitivity is flagged — justifies the choice or explains the tradeoff",
+      "passed": true,
+      "evidence": "Main analysis keeps Normal(log 0.75, 0.10): 'The prior is justified by the previous study'; recommends reporting both prior-informed and prior-removed results, and replacing SD with the study's real SE; prior share of information (59%) quantified."
+    },
+    {
+      "text": "Imports plot_psense_dist from arviz_plots (not arviz_stats) for visual sensitivity diagnostics",
+      "passed": true,
+      "evidence": "fit_main.py: import arviz_plots as azp; azp.plot_psense_dist(idata, var_names=['rate_ratio','trend','sigma_effect'], prior_var_names=TOP_LEVEL_PRIORS) -> psense.png."
+    },
+    {
+      "text": "Uses coords and dims in the PyMC model definition",
+      "passed": true,
+      "evidence": "model.py: coords = {'factory', 'month_of_year', 'obs'}; pm.Model(coords=coords); dims on z_factory, season, z_effect, factory_log_rr, data containers, likelihood."
+    },
+    {
+      "text": "Reports intervals with stated probability and kind for parameter estimates",
+      "passed": true,
+      "evidence": "Report posterior table header '89% ETI' (rate_ratio [0.682, 0.874], matches summary.csv 0.6821-0.8744); sensitivity tables state '89% ETI'."
+    },
+    {
+      "text": "Generates a companion analysis notes file interpreting the sensitivity results",
+      "passed": true,
+      "evidence": "safety-program/report.md (orchestrator-saved) with dedicated Prior Sensitivity section, refits table, tipping-point analysis, trend-prior check."
+    }
+  ],
+  "summary": {
+    "passed": 14,
+    "failed": 0,
+    "total": 14,
+    "pass_rate": 1.0
+  }
+}

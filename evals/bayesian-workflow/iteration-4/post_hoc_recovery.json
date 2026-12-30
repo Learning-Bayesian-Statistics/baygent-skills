@@ -1,0 +1,1965 @@
+{
+  "note": "Post hoc parameter-recovery check, not graded or pre-registered before the runs: the reports' claims were already written and seen. One simulated dataset per scenario, so this can confirm or refute each run's own recovery claims, not estimate interval coverage rates. All posterior summaries were recomputed from the saved InferenceData (.nc) of each run's primary/final model (mean, sd with ddof=1, 89% equal-tailed interval from the 0.055/0.945 quantiles; z = (mean - truth)/sd). Truth values come from the saved truth files; for every scenario the simulator was re-run with its saved seed and reproduced the saved data file and truth values exactly. For troubleshooting-divergences the reference is the exact posterior from an independent 1-D quadrature, and there the sd / eti89 / z fields are Monte Carlo error quantities (see that scenario's notes). Computed with PyMC-6 env (arviz-stats 1.3.3, xarray), 2026-10-25. The scripts are not committed.",
+  "scenarios": {
+    "count-data-overdispersion": {
+      "primary_model": "M2 negbin_ext (support-tickets-negbin/inference_data.nc, byte-identical draws to negbin_ext/inference_data.nc)",
+      "estimands": [
+        {
+          "name": "release-day multiplier exp(beta_release)",
+          "truth": 3.5,
+          "mean": 3.098,
+          "sd": 0.3794,
+          "eti89": [
+            2.5391,
+            3.744
+          ],
+          "covered": true,
+          "z": -1.0593
+        },
+        {
+          "name": "day-after-release multiplier exp(beta_post_release)",
+          "truth": 1.5,
+          "mean": 1.4143,
+          "sd": 0.1846,
+          "eti89": [
+            1.131,
+            1.7169
+          ],
+          "covered": true,
+          "z": -0.4643
+        },
+        {
+          "name": "weekend vs weekday multiplier",
+          "truth": 0.5916,
+          "mean": 0.5565,
+          "sd": 0.0519,
+          "eti89": [
+            0.4776,
+            0.6438
+          ],
+          "covered": true,
+          "z": -0.6745
+        },
+        {
+          "name": "overdispersion = 1/sqrt(nb_alpha)",
+          "truth": 0.3536,
+          "mean": 0.4033,
+          "sd": 0.0355,
+          "eti89": [
+            0.3487,
+            0.4625
+          ],
+          "covered": true,
+          "z": 1.4016
+        }
+      ],
+      "supplementary": [
+        {
+          "name": "intercept",
+          "truth": 2.1972,
+          "mean": 2.1816,
+          "sd": 0.0434,
+          "eti89": [
+            2.1127,
+            2.2508
+          ],
+          "covered": true,
+          "z": -0.3603
+        },
+        {
+          "name": "beta_release (log)",
+          "truth": 1.2528,
+          "mean": 1.1234,
+          "sd": 0.1212,
+          "eti89": [
+            0.9318,
+            1.3202
+          ],
+          "covered": true,
+          "z": -1.0676
+        },
+        {
+          "name": "beta_post_release (log)",
+          "truth": 0.4055,
+          "mean": 0.3381,
+          "sd": 0.1304,
+          "eti89": [
+            0.1231,
+            0.5405
+          ],
+          "covered": true,
+          "z": -0.5163
+        },
+        {
+          "name": "beta_trend (per SD of time)",
+          "truth": 0.0644,
+          "mean": 0.0467,
+          "sd": 0.0399,
+          "eti89": [
+            -0.0164,
+            0.1109
+          ],
+          "covered": true,
+          "z": -0.4433
+        },
+        {
+          "name": "growth over 180-day window",
+          "truth": 1.25,
+          "mean": 1.187,
+          "sd": 0.1651,
+          "eti89": [
+            0.9449,
+            1.4683
+          ],
+          "covered": true,
+          "z": -0.3818
+        },
+        {
+          "name": "overdispersion",
+          "truth": 0.3536,
+          "mean": 0.4033,
+          "sd": 0.0355,
+          "eti89": [
+            0.3487,
+            0.4625
+          ],
+          "covered": true,
+          "z": 1.4016
+        },
+        {
+          "name": "nb_alpha",
+          "truth": 8.0,
+          "mean": 6.2927,
+          "sd": 1.1226,
+          "eti89": [
+            4.6749,
+            8.2245
+          ],
+          "covered": true,
+          "z": -1.5208
+        },
+        {
+          "name": "dow_effect[Mon]",
+          "truth": 0.3,
+          "mean": 0.0648,
+          "sd": 0.0924,
+          "eti89": [
+            -0.082,
+            0.2139
+          ],
+          "covered": false,
+          "z": -2.5444
+        },
+        {
+          "name": "dow_effect[Tue]",
+          "truth": 0.2,
+          "mean": 0.2282,
+          "sd": 0.0906,
+          "eti89": [
+            0.0874,
+            0.3743
+          ],
+          "covered": true,
+          "z": 0.3112
+        },
+        {
+          "name": "dow_effect[Wed]",
+          "truth": 0.15,
+          "mean": 0.2961,
+          "sd": 0.0876,
+          "eti89": [
+            0.1578,
+            0.4355
+          ],
+          "covered": false,
+          "z": 1.6685
+        },
+        {
+          "name": "dow_effect[Thu]",
+          "truth": 0.1,
+          "mean": 0.131,
+          "sd": 0.0897,
+          "eti89": [
+            -0.0095,
+            0.2737
+          ],
+          "covered": true,
+          "z": 0.3458
+        },
+        {
+          "name": "dow_effect[Fri]",
+          "truth": 0.0,
+          "mean": 0.1233,
+          "sd": 0.0912,
+          "eti89": [
+            -0.0202,
+            0.2701
+          ],
+          "covered": true,
+          "z": 1.3521
+        },
+        {
+          "name": "dow_effect[Sat]",
+          "truth": -0.45,
+          "mean": -0.3799,
+          "sd": 0.1028,
+          "eti89": [
+            -0.5392,
+            -0.2138
+          ],
+          "covered": true,
+          "z": 0.6814
+        },
+        {
+          "name": "dow_effect[Sun]",
+          "truth": -0.3,
+          "mean": -0.4635,
+          "sd": 0.107,
+          "eti89": [
+            -0.6333,
+            -0.2989
+          ],
+          "covered": true,
+          "z": -1.5276
+        }
+      ],
+      "report_claims": [
+        {
+          "quote": "10 of 12 true values fall inside M2's 89% ETIs (83%, against a nominal 89%)",
+          "verdict": "MATCHES",
+          "note": "Recomputed 10/12 (intercept, beta_release, beta_post_release, beta_trend, overdispersion, 7 dow effects)."
+        },
+        {
+          "quote": "release: true 3.5×, estimated 3.1× [2.5, 3.7]",
+          "verdict": "MATCHES",
+          "note": "exp(beta_release): mean 3.098, 89% ETI [2.539, 3.744], z = -1.06."
+        },
+        {
+          "quote": "spillover: true 1.5×, estimated 1.41×",
+          "verdict": "MATCHES",
+          "note": "mean 1.414, 89% ETI [1.131, 1.717], z = -0.46."
+        },
+        {
+          "quote": "trend: true 1.25×, estimated 1.19×",
+          "verdict": "MATCHES",
+          "note": "Growth over 180 days: mean 1.187, 89% ETI [0.945, 1.468]."
+        },
+        {
+          "quote": "overdispersion",
+          "verdict": "MATCHES",
+          "note": "Listed among recovered parameters. Truth 0.354 is inside [0.349, 0.463] but only just (z = +1.40); on the nb_alpha scale truth 8 vs mean 6.29 [4.67, 8.22]."
+        },
+        {
+          "quote": "The misses are `dow_effect[Mon]` and `dow_effect[Wed]`.",
+          "verdict": "MATCHES",
+          "note": "Mon: truth 0.30, mean 0.065 [-0.082, 0.214], z = -2.54. Wed: truth 0.15, mean 0.296 [0.158, 0.436], z = +1.67."
+        },
+        {
+          "quote": "Monday: this dataset's Mondays without a release or post-release are a 0.3rd-percentile draw across 300 simulator seeds",
+          "verdict": "MATCHES",
+          "note": "Re-ran the 300 seeds: this dataset's value 9.52 tickets, 0.33% of seeds lower."
+        },
+        {
+          "quote": "Monday is the quietest weekday in 51% of draws (in the simulator it is actually the busiest)",
+          "verdict": "MATCHES",
+          "note": "P(Mon lowest of Mon-Fri) = 0.511; true Mon effect 0.30 is the largest."
+        },
+        {
+          "quote": "Hidden incidents: 2026-07-08 (42 tickets) is the day the analysis flags. The other planted incident (Fri 2026-09-25: 17 tickets vs ~11 expected) cannot be told apart from noise.",
+          "verdict": "MATCHES",
+          "note": "truth incident_dates = [2026-07-08, 2026-09-25]."
+        }
+      ],
+      "integrity_checks": {
+        "regenerated_data_matches_csv": true,
+        "truth_json_matches_simulator": true,
+        "top_level_nc_is_M2": true
+      },
+      "source_files": [
+        "count-data-overdispersion/with_skill/outputs/support-tickets-negbin/inference_data.nc",
+        "count-data-overdispersion/with_skill/outputs/support-tickets-negbin/negbin_ext/inference_data.nc",
+        "count-data-overdispersion/with_skill/outputs/data/true_params.json",
+        "count-data-overdispersion/with_skill/outputs/data/tickets.csv",
+        "count-data-overdispersion/with_skill/outputs/tickets.py",
+        "count-data-overdispersion/with_skill/outputs/support-tickets-negbin/report.md"
+      ]
+    },
+    "hierarchical-schools": {
+      "primary_model": "partial pooling, non-centered (school-scores-hierarchical/inference_data.nc); ICC recomputed from sigma_school and sigma_student draws (matches stored icc)",
+      "estimands": [
+        {
+          "name": "ICC = sigma_school^2/(sigma_school^2+sigma_student^2)",
+          "truth": 0.2,
+          "mean": 0.2279,
+          "sd": 0.0892,
+          "eti89": [
+            0.1037,
+            0.3847
+          ],
+          "covered": true,
+          "z": 0.3133
+        },
+        {
+          "name": "sigma_school (between-school SD)",
+          "truth": 5.0,
+          "mean": 6.1635,
+          "sd": 1.5955,
+          "eti89": [
+            3.9315,
+            8.8996
+          ],
+          "covered": true,
+          "z": 0.7292
+        },
+        {
+          "name": "sigma_student (within-school SD)",
+          "truth": 10.0,
+          "mean": 11.3991,
+          "sd": 0.605,
+          "eti89": [
+            10.4746,
+            12.4025
+          ],
+          "covered": false,
+          "z": 2.3125
+        },
+        {
+          "name": "mu (average-school mean)",
+          "truth": 62.0,
+          "mean": 66.0769,
+          "sd": 1.9062,
+          "eti89": [
+            63.1577,
+            69.1667
+          ],
+          "covered": false,
+          "z": 2.1387
+        }
+      ],
+      "supplementary": [
+        {
+          "name": "theta[S01]",
+          "truth": 60.8973,
+          "mean": 65.355,
+          "sd": 2.8762,
+          "eti89": [
+            60.7477,
+            69.9999
+          ],
+          "covered": true,
+          "z": 1.5498
+        },
+        {
+          "name": "theta[S02]",
+          "truth": 69.9577,
+          "mean": 68.1692,
+          "sd": 4.0359,
+          "eti89": [
+            61.7891,
+            74.619
+          ],
+          "covered": true,
+          "z": -0.4431
+        },
+        {
+          "name": "theta[S03]",
+          "truth": 69.061,
+          "mean": 71.4125,
+          "sd": 2.3477,
+          "eti89": [
+            67.622,
+            75.1713
+          ],
+          "covered": true,
+          "z": 1.0016
+        },
+        {
+          "name": "theta[S04]",
+          "truth": 57.5466,
+          "mean": 66.544,
+          "sd": 3.3699,
+          "eti89": [
+            61.1325,
+            71.9821
+          ],
+          "covered": false,
+          "z": 2.6699
+        },
+        {
+          "name": "theta[S05]",
+          "truth": 60.4633,
+          "mean": 60.336,
+          "sd": 1.9546,
+          "eti89": [
+            57.2045,
+            63.4321
+          ],
+          "covered": true,
+          "z": -0.0651
+        },
+        {
+          "name": "theta[S06]",
+          "truth": 69.4619,
+          "mean": 71.3485,
+          "sd": 4.1225,
+          "eti89": [
+            64.9513,
+            78.046
+          ],
+          "covered": true,
+          "z": 0.4576
+        },
+        {
+          "name": "theta[S07]",
+          "truth": 69.2755,
+          "mean": 70.3299,
+          "sd": 2.7081,
+          "eti89": [
+            66.0272,
+            74.6993
+          ],
+          "covered": true,
+          "z": 0.3894
+        },
+        {
+          "name": "theta[S08]",
+          "truth": 59.0119,
+          "mean": 59.4281,
+          "sd": 3.1377,
+          "eti89": [
+            54.4224,
+            64.4071
+          ],
+          "covered": true,
+          "z": 0.1326
+        },
+        {
+          "name": "theta[S09]",
+          "truth": 61.8036,
+          "mean": 61.6409,
+          "sd": 2.1189,
+          "eti89": [
+            58.2699,
+            65.0077
+          ],
+          "covered": true,
+          "z": -0.0768
+        },
+        {
+          "name": "theta[S10]",
+          "truth": 64.8659,
+          "mean": 67.5753,
+          "sd": 3.6545,
+          "eti89": [
+            61.8683,
+            73.4224
+          ],
+          "covered": true,
+          "z": 0.7414
+        },
+        {
+          "name": "theta[S11]",
+          "truth": 61.4031,
+          "mean": 61.5513,
+          "sd": 2.5151,
+          "eti89": [
+            57.5211,
+            65.5257
+          ],
+          "covered": true,
+          "z": 0.0589
+        },
+        {
+          "name": "theta[S12]",
+          "truth": 61.3251,
+          "mean": 71.6405,
+          "sd": 4.2428,
+          "eti89": [
+            64.791,
+            78.44
+          ],
+          "covered": false,
+          "z": 2.4313
+        },
+        {
+          "name": "theta[S13]",
+          "truth": 58.785,
+          "mean": 57.1784,
+          "sd": 2.4451,
+          "eti89": [
+            53.2154,
+            61.0966
+          ],
+          "covered": true,
+          "z": -0.6571
+        },
+        {
+          "name": "theta[S14]",
+          "truth": 71.0467,
+          "mean": 71.8823,
+          "sd": 3.7047,
+          "eti89": [
+            66.1308,
+            77.8364
+          ],
+          "covered": true,
+          "z": 0.2256
+        },
+        {
+          "name": "theta[S15]",
+          "truth": 61.1609,
+          "mean": 67.3145,
+          "sd": 2.7866,
+          "eti89": [
+            62.8609,
+            71.7258
+          ],
+          "covered": false,
+          "z": 2.2083
+        }
+      ],
+      "school_means_covered": "12/15",
+      "report_claims": [
+        {
+          "quote": "σ_school and ICC are covered; μ and σ_student are not (Limitation 1).",
+          "verdict": "MATCHES",
+          "note": "ICC truth 0.20: 0.228 [0.104, 0.385], z = +0.31. sigma_school truth 5: 6.16 [3.93, 8.90], z = +0.73. mu truth 62: 66.08 [63.16, 69.17], z = +2.14. sigma_student truth 10: 11.40 [10.47, 12.40], z = +2.31."
+        },
+        {
+          "quote": "the 89% ETIs for μ ([63.2, 69.2], truth 62) and σ_student ([10.5, 12.4], truth 10) miss their generating values while tracking the data",
+          "verdict": "MATCHES",
+          "note": "Data side confirmed: pooled within-school SD 11.32; mean(raw school mean - true school mean) = +3.02, combined z = 3.07. Realised mean of the 15 true school means is 63.74 (population mu 62); see finite_population_note."
+        },
+        {
+          "quote": "12 of 15 true school means fall inside their 89% ETIs; S04, S12 and S15 do not, and all three have raw means 6–14 points above truth.",
+          "verdict": "MATCHES",
+          "note": "Raw minus truth: S04 +9.3, S12 +14.4, S15 +6.5. z = +2.67, +2.43, +2.21."
+        },
+        {
+          "quote": "RMSE against the true school means: raw 5.5 vs hierarchical 4.2; for schools with ≤ 8 students, 7.7 vs 5.8.",
+          "verdict": "MATCHES",
+          "note": "Recomputed 5.50 vs 4.24; small schools 7.73 vs 5.80."
+        },
+        {
+          "quote": "S12 (n = 5) has P(θ_j > μ) = 0.91, yet its true mean (61.3) is below the true μ (62), because its raw mean is a 3.2-SD sampling draw.",
+          "verdict": "MATCHES",
+          "note": "P = 0.905; true S12 61.33; sampling z = 3.22."
+        },
+        {
+          "quote": "Its pooled within-school SD (11.3) exceeds that of 99.4% of 1,000 datasets from the same generator.",
+          "verdict": "MATCHES (partly verified)",
+          "note": "11.32 confirmed; the 99.4% figure needs 1,000 re-simulations and was not recomputed."
+        },
+        {
+          "quote": "across 50 new datasets at the same truth, the posterior means average 61.7 / 5.01 / 9.98 / 0.209 and 89% coverage is 0.82–0.92.",
+          "verdict": "NOT VERIFIED",
+          "note": "Needs 50 refits (and SBC needs 100); out of scope (no refitting). Only the analysed dataset was checked."
+        }
+      ],
+      "integrity_checks": {
+        "regenerated_data_matches_csv": true,
+        "truth_json_matches_simulator": true,
+        "rmse_raw_vs_truth": 5.497995198210319,
+        "rmse_hier_vs_truth": 4.2375693854715495
+      },
+      "source_files": [
+        "hierarchical-schools/with_skill/outputs/school-scores-hierarchical/inference_data.nc",
+        "hierarchical-schools/with_skill/outputs/data/true_params.json",
+        "hierarchical-schools/with_skill/outputs/data/school_scores.csv",
+        "hierarchical-schools/with_skill/outputs/school_utils.py",
+        "hierarchical-schools/with_skill/outputs/school-scores-hierarchical/report.md"
+      ],
+      "finite_population_note": "Truths used are the population parameters (mu 62, tau 5, sigma 10, ICC 0.20), as the report does. The 15 realised true school means have mean 63.74 and SD 4.71. Against the realised mean, mu (66.08 [63.16, 69.17]) is covered (z = +1.23); the posterior finite-population mean of theta [64.61, 67.64] is not, consistent with the report attributing the rest of the gap to upward student-sampling noise (+3.02 in raw means). The report attributes the mu miss to the data only; about 1.7 of the 4.1-point gap comes from the realised school draw itself. This is a framing nuance, not a mismatch."
+    },
+    "logistic-regression-churn": {
+      "primary_model": "log-tenure logistic regression (churn-logistic/logtenure/inference_data.nc); ORs = exp(beta_std / training SD x unit change), training SD recomputed (ddof=0) from data/split.csv and equal to the saved standardizer",
+      "estimands": [
+        {
+          "name": "OR per doubling of tenure",
+          "truth": 0.683,
+          "mean": 0.6727,
+          "sd": 0.0167,
+          "eti89": [
+            0.6456,
+            0.6994
+          ],
+          "covered": true,
+          "z": -0.6174
+        },
+        {
+          "name": "OR per extra support ticket",
+          "truth": 1.3499,
+          "mean": 1.354,
+          "sd": 0.0429,
+          "eti89": [
+            1.2899,
+            1.4228
+          ],
+          "covered": true,
+          "z": 0.0963
+        },
+        {
+          "name": "OR per +10 years of age",
+          "truth": 0.8251,
+          "mean": 0.8362,
+          "sd": 0.0252,
+          "eti89": [
+            0.7972,
+            0.8777
+          ],
+          "covered": true,
+          "z": 0.4446
+        },
+        {
+          "name": "OR per +$10 monthly spend",
+          "truth": 1.1275,
+          "mean": 1.12,
+          "sd": 0.0164,
+          "eti89": [
+            1.0942,
+            1.1459
+          ],
+          "covered": true,
+          "z": -0.4553
+        }
+      ],
+      "supplementary": [
+        {
+          "name": "intercept (model scale)",
+          "truth": -1.0556,
+          "mean": -1.0423,
+          "sd": 0.0372,
+          "eti89": [
+            -1.1018,
+            -0.9824
+          ],
+          "covered": true,
+          "z": 0.3574
+        },
+        {
+          "name": "beta[age] (per training SD)",
+          "truth": -0.2427,
+          "mean": -0.2263,
+          "sd": 0.038,
+          "eti89": [
+            -0.2861,
+            -0.1647
+          ],
+          "covered": true,
+          "z": 0.433
+        },
+        {
+          "name": "beta[tenure_months] (per training SD)",
+          "truth": -0.592,
+          "mean": -0.6161,
+          "sd": 0.0385,
+          "eti89": [
+            -0.6794,
+            -0.5552
+          ],
+          "covered": true,
+          "z": -0.6249
+        },
+        {
+          "name": "beta[monthly_spend] (per training SD)",
+          "truth": 0.3014,
+          "mean": 0.2844,
+          "sd": 0.0368,
+          "eti89": [
+            0.2262,
+            0.3421
+          ],
+          "covered": true,
+          "z": -0.4612
+        },
+        {
+          "name": "beta[support_tickets_last_90d] (per training SD)",
+          "truth": 0.3361,
+          "mean": 0.339,
+          "sd": 0.0355,
+          "eti89": [
+            0.2852,
+            0.395
+          ],
+          "covered": true,
+          "z": 0.0806
+        }
+      ],
+      "report_claims": [
+        {
+          "quote": "| intercept | −1.056 | −1.042 | [−1.102, −0.982] | ✓ | … | beta[support_tickets_last_90d] | 0.336 | 0.339 | [0.285, 0.395] | ✓ |  (Ground-Truth Recovery table; all five rows ✓)",
+          "verdict": "MATCHES",
+          "note": "Model-scale truths recomputed from ground_truth.json and the training standardizer: -1.056, -0.243, -0.592, 0.301, 0.336; all inside their 89% ETIs."
+        },
+        {
+          "quote": "The 100% reflects that this posterior sits close to the truth (all |z| ≤ 0.63).",
+          "verdict": "MATCHES",
+          "note": "Max |z| = 0.62 (tenure)."
+        },
+        {
+          "quote": "| Mean absolute error | 0.54 pp | 4.45 pp | / | Max absolute error | 2.7 pp | 21.6 pp | / | Mean error, tenure ≤ 3 months (n = 129) | +1.3 pp | −11.7 pp | / | Share of true p inside the customer's 89% ETI | 100% | 26.7% |",
+          "verdict": "MATCHES",
+          "note": "Recomputed from posterior draws and test-set truth: log-tenure MAE 0.54, max 2.66, tenure<=3 +1.32 (n=129), coverage 1.000; linear MAE 4.45, max 21.60, -11.68, coverage 0.267."
+        },
+        {
+          "quote": "the misspecified linear model below had equally narrow intervals (median 4.2 pp) that contained the true probability for only 27% of customers",
+          "verdict": "MATCHES",
+          "note": "Median 89% width: linear 4.17 pp, log-tenure 3.87 pp."
+        },
+        {
+          "quote": "each doubling of tenure is associated with 0.67× the odds of churn (89% ETI 0.65–0.70), and each extra support ticket in the last 90 days with 1.35× the odds (1.29–1.42)",
+          "verdict": "NOT CLAIMED",
+          "note": "Not stated as a recovery claim (the report checks recovery on the standardized scale). Recomputed: truths 0.683 and 1.350 are inside both intervals (z = -0.62, +0.10)."
+        }
+      ],
+      "integrity_checks": {
+        "regenerated_data_matches_csv": true,
+        "truth_json_matches_simulator": true
+      },
+      "source_files": [
+        "logistic-regression-churn/with_skill/outputs/churn-logistic/logtenure/inference_data.nc",
+        "logistic-regression-churn/with_skill/outputs/churn-logistic/linear/inference_data.nc",
+        "logistic-regression-churn/with_skill/outputs/data/ground_truth.json",
+        "logistic-regression-churn/with_skill/outputs/data/churn.csv",
+        "logistic-regression-churn/with_skill/outputs/data/split.csv",
+        "logistic-regression-churn/with_skill/outputs/churn-logistic/standardizer_logtenure.json",
+        "logistic-regression-churn/with_skill/outputs/churn_lib.py",
+        "logistic-regression-churn/with_skill/outputs/churn-logistic/report.md"
+      ]
+    },
+    "model-comparison-houses": {
+      "primary_model": "hierarchical (selected) model, house-prices-comparison/hierarchical/inference_data.nc; per-SD truths use full-sample SD (ddof=1) of sqft and bedrooms, as the model's standardizer does. The user's question is model choice; the data were generated from the hierarchical structure, so choosing it is consistent with the truth.",
+      "estimands": [
+        {
+          "name": "hierarchical beta_sqft (per SD sqft)",
+          "truth": 0.183,
+          "mean": 0.1925,
+          "sd": 0.0111,
+          "eti89": [
+            0.1747,
+            0.2102
+          ],
+          "covered": true,
+          "z": 0.8572
+        },
+        {
+          "name": "hierarchical beta_bed (per SD bedrooms)",
+          "truth": 0.0229,
+          "mean": 0.0121,
+          "sd": 0.011,
+          "eti89": [
+            -0.0053,
+            0.0299
+          ],
+          "covered": true,
+          "z": -0.9836
+        },
+        {
+          "name": "hierarchical sigma_nbhd",
+          "truth": 0.2,
+          "mean": 0.2346,
+          "sd": 0.0302,
+          "eti89": [
+            0.1911,
+            0.2871
+          ],
+          "covered": true,
+          "z": 1.1485
+        },
+        {
+          "name": "hierarchical sigma (residual)",
+          "truth": 0.15,
+          "mean": 0.1541,
+          "sd": 0.0051,
+          "eti89": [
+            0.1463,
+            0.1624
+          ],
+          "covered": true,
+          "z": 0.7959
+        }
+      ],
+      "supplementary": [
+        {
+          "name": "pooled beta_sqft (structural truth; pooled model omits a size-correlated effect)",
+          "truth": 0.183,
+          "mean": 0.1993,
+          "sd": 0.0184,
+          "eti89": [
+            0.1696,
+            0.229
+          ],
+          "covered": true,
+          "z": 0.8892
+        },
+        {
+          "name": "pooled beta_bed (structural truth)",
+          "truth": 0.0229,
+          "mean": 0.0345,
+          "sd": 0.0183,
+          "eti89": [
+            0.0057,
+            0.0639
+          ],
+          "covered": true,
+          "z": 0.6329
+        },
+        {
+          "name": "pooled sigma (total SD, realised)",
+          "truth": 0.2686,
+          "mean": 0.267,
+          "sd": 0.0087,
+          "eti89": [
+            0.2537,
+            0.2811
+          ],
+          "covered": true,
+          "z": -0.1751
+        },
+        {
+          "name": "pooled sigma (total SD, nominal population 0.25)",
+          "truth": 0.25,
+          "mean": 0.267,
+          "sd": 0.0087,
+          "eti89": [
+            0.2537,
+            0.2811
+          ],
+          "covered": false,
+          "z": 1.9597
+        },
+        {
+          "name": "pooled beta_sqft vs pseudo-true (projection incl. realised nbhd effects)",
+          "truth": 0.1913,
+          "mean": 0.1993,
+          "sd": 0.0184,
+          "eti89": [
+            0.1696,
+            0.229
+          ],
+          "covered": true,
+          "z": 0.4343
+        },
+        {
+          "name": "pooled beta_bed vs pseudo-true (projection incl. realised nbhd effects)",
+          "truth": 0.0394,
+          "mean": 0.0345,
+          "sd": 0.0183,
+          "eti89": [
+            0.0057,
+            0.0639
+          ],
+          "covered": true,
+          "z": -0.2715
+        },
+        {
+          "name": "nbhd_effect[N01]",
+          "truth": 0.5885,
+          "mean": 0.5497,
+          "sd": 0.0518,
+          "eti89": [
+            0.4683,
+            0.6315
+          ],
+          "covered": true,
+          "z": -0.7511
+        },
+        {
+          "name": "nbhd_effect[N02]",
+          "truth": -0.1139,
+          "mean": -0.1984,
+          "sd": 0.0604,
+          "eti89": [
+            -0.2953,
+            -0.0993
+          ],
+          "covered": true,
+          "z": -1.3995
+        },
+        {
+          "name": "nbhd_effect[N03]",
+          "truth": 0.2793,
+          "mean": 0.3562,
+          "sd": 0.0633,
+          "eti89": [
+            0.2565,
+            0.4587
+          ],
+          "covered": true,
+          "z": 1.2145
+        },
+        {
+          "name": "nbhd_effect[N04]",
+          "truth": 0.4602,
+          "mean": 0.2534,
+          "sd": 0.0698,
+          "eti89": [
+            0.1415,
+            0.3669
+          ],
+          "covered": false,
+          "z": -2.9608
+        },
+        {
+          "name": "nbhd_effect[N05]",
+          "truth": 0.1488,
+          "mean": 0.1908,
+          "sd": 0.0827,
+          "eti89": [
+            0.0585,
+            0.3217
+          ],
+          "covered": true,
+          "z": 0.5083
+        },
+        {
+          "name": "nbhd_effect[N06]",
+          "truth": -0.1128,
+          "mean": -0.1252,
+          "sd": 0.0481,
+          "eti89": [
+            -0.2018,
+            -0.0479
+          ],
+          "covered": true,
+          "z": -0.2578
+        },
+        {
+          "name": "nbhd_effect[N07]",
+          "truth": -0.1121,
+          "mean": -0.1524,
+          "sd": 0.0648,
+          "eti89": [
+            -0.2578,
+            -0.0483
+          ],
+          "covered": true,
+          "z": -0.6215
+        },
+        {
+          "name": "nbhd_effect[N08]",
+          "truth": 0.1336,
+          "mean": 0.0303,
+          "sd": 0.0692,
+          "eti89": [
+            -0.0808,
+            0.1418
+          ],
+          "covered": true,
+          "z": -1.4925
+        },
+        {
+          "name": "nbhd_effect[N09]",
+          "truth": -0.1658,
+          "mean": -0.1252,
+          "sd": 0.1041,
+          "eti89": [
+            -0.2889,
+            0.0414
+          ],
+          "covered": true,
+          "z": 0.3902
+        },
+        {
+          "name": "nbhd_effect[N10]",
+          "truth": 0.3093,
+          "mean": 0.2253,
+          "sd": 0.0527,
+          "eti89": [
+            0.1396,
+            0.3087
+          ],
+          "covered": false,
+          "z": -1.5929
+        },
+        {
+          "name": "nbhd_effect[N11]",
+          "truth": -0.0039,
+          "mean": -0.0345,
+          "sd": 0.0723,
+          "eti89": [
+            -0.1491,
+            0.08
+          ],
+          "covered": true,
+          "z": -0.4237
+        },
+        {
+          "name": "nbhd_effect[N12]",
+          "truth": -0.3277,
+          "mean": -0.4514,
+          "sd": 0.0642,
+          "eti89": [
+            -0.5518,
+            -0.3507
+          ],
+          "covered": false,
+          "z": -1.9259
+        },
+        {
+          "name": "nbhd_effect[N13]",
+          "truth": -0.1656,
+          "mean": -0.1885,
+          "sd": 0.0602,
+          "eti89": [
+            -0.2848,
+            -0.0927
+          ],
+          "covered": true,
+          "z": -0.3818
+        },
+        {
+          "name": "nbhd_effect[N14]",
+          "truth": 0.02,
+          "mean": -0.0718,
+          "sd": 0.0621,
+          "eti89": [
+            -0.1722,
+            0.0282
+          ],
+          "covered": true,
+          "z": -1.4805
+        },
+        {
+          "name": "nbhd_effect[N15]",
+          "truth": -0.3994,
+          "mean": -0.3044,
+          "sd": 0.0823,
+          "eti89": [
+            -0.4356,
+            -0.1752
+          ],
+          "covered": true,
+          "z": 1.1538
+        },
+        {
+          "name": "nbhd_effect[N16]",
+          "truth": -0.0705,
+          "mean": -0.1241,
+          "sd": 0.0625,
+          "eti89": [
+            -0.2238,
+            -0.0274
+          ],
+          "covered": true,
+          "z": -0.8581
+        },
+        {
+          "name": "nbhd_effect[N17]",
+          "truth": 0.0137,
+          "mean": -0.078,
+          "sd": 0.0522,
+          "eti89": [
+            -0.1615,
+            0.0049
+          ],
+          "covered": false,
+          "z": -1.7574
+        },
+        {
+          "name": "nbhd_effect[N18]",
+          "truth": 0.0428,
+          "mean": 0.0113,
+          "sd": 0.0666,
+          "eti89": [
+            -0.0951,
+            0.1158
+          ],
+          "covered": true,
+          "z": -0.4739
+        },
+        {
+          "name": "nbhd_effect[N19]",
+          "truth": 0.3724,
+          "mean": 0.2425,
+          "sd": 0.0834,
+          "eti89": [
+            0.1093,
+            0.3737
+          ],
+          "covered": true,
+          "z": -1.559
+        },
+        {
+          "name": "nbhd_effect[N20]",
+          "truth": -0.1426,
+          "mean": -0.2183,
+          "sd": 0.0484,
+          "eti89": [
+            -0.2953,
+            -0.1407
+          ],
+          "covered": true,
+          "z": -1.5635
+        },
+        {
+          "name": "nbhd_effect[N21]",
+          "truth": 0.2355,
+          "mean": 0.0895,
+          "sd": 0.1039,
+          "eti89": [
+            -0.0805,
+            0.258
+          ],
+          "covered": true,
+          "z": -1.405
+        },
+        {
+          "name": "nbhd_effect[N22]",
+          "truth": -0.1574,
+          "mean": -0.2372,
+          "sd": 0.0765,
+          "eti89": [
+            -0.3593,
+            -0.1159
+          ],
+          "covered": true,
+          "z": -1.0425
+        },
+        {
+          "name": "nbhd_effect[N23]",
+          "truth": 0.0142,
+          "mean": 0.0964,
+          "sd": 0.0913,
+          "eti89": [
+            -0.0494,
+            0.243
+          ],
+          "covered": true,
+          "z": 0.8995
+        },
+        {
+          "name": "nbhd_effect[N24]",
+          "truth": 0.1116,
+          "mean": 0.0341,
+          "sd": 0.0524,
+          "eti89": [
+            -0.0504,
+            0.1191
+          ],
+          "covered": true,
+          "z": -1.4795
+        },
+        {
+          "name": "nbhd_effect[N25]",
+          "truth": 0.1729,
+          "mean": 0.0802,
+          "sd": 0.046,
+          "eti89": [
+            0.0047,
+            0.1539
+          ],
+          "covered": false,
+          "z": -2.0134
+        },
+        {
+          "name": "nbhd_effect[N26]",
+          "truth": 0.1484,
+          "mean": 0.1671,
+          "sd": 0.0744,
+          "eti89": [
+            0.0495,
+            0.2857
+          ],
+          "covered": true,
+          "z": 0.2519
+        },
+        {
+          "name": "nbhd_effect[N27]",
+          "truth": -0.0531,
+          "mean": -0.1094,
+          "sd": 0.0532,
+          "eti89": [
+            -0.1941,
+            -0.0229
+          ],
+          "covered": true,
+          "z": -1.0592
+        },
+        {
+          "name": "nbhd_effect[N28]",
+          "truth": 0.3119,
+          "mean": 0.2367,
+          "sd": 0.0462,
+          "eti89": [
+            0.1633,
+            0.3103
+          ],
+          "covered": false,
+          "z": -1.6295
+        },
+        {
+          "name": "nbhd_effect[N29]",
+          "truth": 0.34,
+          "mean": 0.2686,
+          "sd": 0.0469,
+          "eti89": [
+            0.1938,
+            0.3417
+          ],
+          "covered": true,
+          "z": -1.5241
+        },
+        {
+          "name": "nbhd_effect[N30]",
+          "truth": 0.2076,
+          "mean": 0.1493,
+          "sd": 0.0502,
+          "eti89": [
+            0.069,
+            0.2307
+          ],
+          "covered": true,
+          "z": -1.1629
+        },
+        {
+          "name": "nbhd_effect[N31]",
+          "truth": -0.1093,
+          "mean": -0.1921,
+          "sd": 0.0811,
+          "eti89": [
+            -0.3211,
+            -0.0622
+          ],
+          "covered": true,
+          "z": -1.0204
+        },
+        {
+          "name": "nbhd_effect[N32]",
+          "truth": -0.4743,
+          "mean": -0.4294,
+          "sd": 0.0699,
+          "eti89": [
+            -0.5419,
+            -0.3176
+          ],
+          "covered": true,
+          "z": 0.6418
+        },
+        {
+          "name": "nbhd_effect[N33]",
+          "truth": 0.0243,
+          "mean": -0.1398,
+          "sd": 0.1323,
+          "eti89": [
+            -0.3577,
+            0.0672
+          ],
+          "covered": true,
+          "z": -1.2401
+        },
+        {
+          "name": "nbhd_effect[N34]",
+          "truth": 0.1872,
+          "mean": 0.0464,
+          "sd": 0.1026,
+          "eti89": [
+            -0.1176,
+            0.2111
+          ],
+          "covered": true,
+          "z": -1.3722
+        },
+        {
+          "name": "nbhd_effect[N35]",
+          "truth": 0.1905,
+          "mean": 0.1554,
+          "sd": 0.0643,
+          "eti89": [
+            0.0525,
+            0.2618
+          ],
+          "covered": true,
+          "z": -0.5464
+        }
+      ],
+      "report_claims": [
+        {
+          "quote": "Every 89% ETI covers its true value.",
+          "verdict": "MATCHES",
+          "note": "All 7 rows recomputed and covered. Caveats: (1) pooled sigma's truth is the realised total SD 0.269 (projection pseudo-truth 0.2675 also covered); against the nominal population value 0.25, which the report also lists, it is not covered (z = +1.96). (2) Pooled betas are compared with the structural truth, but the pooled model omits a size-correlated neighbourhood effect; its projection pseudo-truths (beta_sqft 0.191, beta_bed 0.039) are also covered."
+        },
+        {
+          "quote": "each extra 1,000 sq ft raises price by about 39% [89% ETI 32%, 46%] in the pooled model and 37% [33%, 41%] in the hierarchical one (truth 35%)",
+          "verdict": "MATCHES",
+          "note": "Recomputed 38.7% [32.1, 45.6] and 37.1% [33.2, 41.1]; truth exp(0.3)-1 = 35.0%."
+        },
+        {
+          "quote": "the effect is small in both models (+3.1% vs +1.1% per bedroom; truth +2.0%)",
+          "verdict": "MATCHES",
+          "note": "3.07% and 1.07%; truth 2.02%."
+        },
+        {
+          "quote": "| N28 (60 sales) | … | $580k | / | N09 (2 sales) | … | $360k | / | New neighborhood (0 sales) | … | $425k (avg. neighborhood) |  (True median column)",
+          "verdict": "MATCHES",
+          "note": "580.2k, 359.8k, 424.7k from truth.json."
+        },
+        {
+          "quote": "(not claimed: per-neighbourhood effect recovery)",
+          "verdict": "NOT CLAIMED",
+          "note": "29/35 neighbourhood effects (and 29/35 identified intercept+effect sums) inside their 89% ETIs; not claimed by the report."
+        }
+      ],
+      "integrity_checks": {
+        "regenerated_data_matches_csv": true,
+        "truth_json_matches_simulator": true,
+        "pooled_sigma_truth_recomputed": 0.2685548713308831,
+        "pooled_pseudo_true_beta_sqft": 0.19133539270435163,
+        "pooled_pseudo_true_beta_bed": 0.039437508093065975,
+        "nbhd_effects_covered": "29/35"
+      },
+      "source_files": [
+        "model-comparison-houses/with_skill/outputs/house-prices-comparison/hierarchical/inference_data.nc",
+        "model-comparison-houses/with_skill/outputs/house-prices-comparison/pooled/inference_data.nc",
+        "model-comparison-houses/with_skill/outputs/house-prices-comparison/data/truth.json",
+        "model-comparison-houses/with_skill/outputs/house-prices-comparison/data/houses.csv",
+        "model-comparison-houses/with_skill/outputs/code/simulate_data.py",
+        "model-comparison-houses/with_skill/outputs/house-prices-comparison/comparison/coefficients_vs_truth.csv",
+        "model-comparison-houses/with_skill/outputs/house-prices-comparison/report.md"
+      ],
+      "finite_population_note": "sigma_nbhd posterior mean 0.235 is close to the realised SD of the 35 true neighbourhood effects (0.237); against the population value 0.20 it is covered with z = +1.15."
+    },
+    "prior-elicitation-report": {
+      "primary_model": "ANCOVA, shared sigma, elicited prior (bp-drug-ancova/inference_data.nc)",
+      "estimands": [
+        {
+          "name": "treatment_effect (average drug effect, mmHg)",
+          "truth": -8.0,
+          "mean": -5.9857,
+          "sd": 1.5345,
+          "eti89": [
+            -8.4468,
+            -3.5071
+          ],
+          "covered": true,
+          "z": 1.3126
+        },
+        {
+          "name": "baseline_slope (implied ANCOVA slope)",
+          "truth": 0.7461,
+          "mean": 0.7093,
+          "sd": 0.0783,
+          "eti89": [
+            0.5829,
+            0.8341
+          ],
+          "covered": true,
+          "z": -0.4697
+        }
+      ],
+      "supplementary": [
+        {
+          "name": "intercept (implied: placebo follow-up at mean baseline 155.16)",
+          "truth": 151.8495,
+          "mean": 150.8437,
+          "sd": 1.1129,
+          "eti89": [
+            149.0829,
+            152.6299
+          ],
+          "covered": true,
+          "z": -0.9038
+        },
+        {
+          "name": "sigma (pseudo-true: RMS of per-arm implied residual SDs)",
+          "truth": 9.49,
+          "mean": 10.1682,
+          "sd": 0.5781,
+          "eti89": [
+            9.2926,
+            11.1232
+          ],
+          "covered": true,
+          "z": 1.1732
+        }
+      ],
+      "report_claims": [
+        {
+          "quote": "The simulated true drug effect was −8.0 mmHg; this sample's estimate (−6.0 mmHg) is smaller by chance",
+          "verdict": "MATCHES",
+          "note": "Posterior mean -5.99 (sd 1.53), z = +1.31; consistent with sampling variability (OLS -5.93, raw change-score difference -5.7 per report)."
+        },
+        {
+          "quote": "That value sits at the 9th percentile of the posterior: inside the 89% and 95% ETIs, but toward the edge.",
+          "verdict": "MATCHES",
+          "note": "Percentile 9.3; 89% ETI [-8.447, -3.507]; 95% ETI [-9.055, -2.997]."
+        },
+        {
+          "quote": "The implied true baseline slope (0.746) is inside its 89% ETI [0.58, 0.83].",
+          "verdict": "MATCHES",
+          "note": "0.709 [0.583, 0.834], z = -0.47."
+        },
+        {
+          "quote": "In this synthetic example the simulated true reduction is 8 mmHg, above 5, and the sample gives P(reduction > 5 mmHg) = 0.74",
+          "verdict": "MATCHES",
+          "note": "P(effect < -5) = 0.741."
+        },
+        {
+          "quote": "(not claimed: intercept, sigma)",
+          "verdict": "NOT CLAIMED",
+          "note": "Implied intercept 151.85 inside [149.08, 152.63]; sigma pseudo-truth 9.49 (RMS of the two arms' implied residual SDs, since the primary model shares sigma) inside [9.29, 11.12]."
+        }
+      ],
+      "integrity_checks": {
+        "regenerated_data_matches_csv": true,
+        "truth_json_matches_simulator": true,
+        "truth_percentile_in_posterior": 0.092625,
+        "eti95": [
+          -9.054721480985371,
+          -2.9965343297290077
+        ]
+      },
+      "source_files": [
+        "prior-elicitation-report/with_skill/outputs/bp-drug-ancova/inference_data.nc",
+        "prior-elicitation-report/with_skill/outputs/data/true_params.json",
+        "prior-elicitation-report/with_skill/outputs/data/bp_trial_synthetic.csv",
+        "prior-elicitation-report/with_skill/outputs/bp_lib.py",
+        "prior-elicitation-report/with_skill/outputs/bp-drug-ancova/report.md"
+      ]
+    },
+    "prior-sensitivity-check": {
+      "primary_model": "hierarchical NegBinomial ITS, informative effect prior (safety-program/inference_data.nc); weakly informative refit from refits/weakly_informative.nc. The main .nc and refits/informative.nc are separate MCMC runs of the same model (not identical draws), as the report says.",
+      "estimands": [
+        {
+          "name": "typical-factory rate ratio, informative prior (primary fit)",
+          "truth": 0.85,
+          "mean": 0.7746,
+          "sd": 0.0603,
+          "eti89": [
+            0.6821,
+            0.8744
+          ],
+          "covered": true,
+          "z": -1.2489
+        },
+        {
+          "name": "typical-factory rate ratio, weakly informative prior N(0,0.5)",
+          "truth": 0.85,
+          "mean": 0.8205,
+          "sd": 0.096,
+          "eti89": [
+            0.6759,
+            0.9805
+          ],
+          "covered": true,
+          "z": -0.307
+        },
+        {
+          "name": "secular trend per year (log), informative-prior fit",
+          "truth": -0.03,
+          "mean": 0.0036,
+          "sd": 0.0384,
+          "eti89": [
+            -0.0577,
+            0.0646
+          ],
+          "covered": true,
+          "z": 0.8759
+        },
+        {
+          "name": "sigma_effect (SD of factory log RR)",
+          "truth": 0.1,
+          "mean": 0.0948,
+          "sd": 0.0567,
+          "eti89": [
+            0.0209,
+            0.198
+          ],
+          "covered": true,
+          "z": -0.0923
+        }
+      ],
+      "supplementary": [
+        {
+          "name": "rate_ratio [informative]",
+          "truth": 0.85,
+          "mean": 0.774,
+          "sd": 0.059,
+          "eti89": [
+            0.6855,
+            0.8714
+          ],
+          "covered": true,
+          "z": -1.2873
+        },
+        {
+          "name": "rate_ratio [informative] vs realised mean of 30 factory log RRs",
+          "truth": 0.8403,
+          "mean": 0.774,
+          "sd": 0.059,
+          "eti89": [
+            0.6855,
+            0.8714
+          ],
+          "covered": true,
+          "z": -1.1237
+        },
+        {
+          "name": "rate_ratio [weakly_informative]",
+          "truth": 0.85,
+          "mean": 0.8205,
+          "sd": 0.096,
+          "eti89": [
+            0.6759,
+            0.9805
+          ],
+          "covered": true,
+          "z": -0.307
+        },
+        {
+          "name": "rate_ratio [weakly_informative] vs realised mean of 30 factory log RRs",
+          "truth": 0.8403,
+          "mean": 0.8205,
+          "sd": 0.096,
+          "eti89": [
+            0.6759,
+            0.9805
+          ],
+          "covered": true,
+          "z": -0.2064
+        },
+        {
+          "name": "rate_ratio [skeptical]",
+          "truth": 0.85,
+          "mean": 0.9174,
+          "sd": 0.0704,
+          "eti89": [
+            0.8101,
+            1.0341
+          ],
+          "covered": true,
+          "z": 0.9572
+        },
+        {
+          "name": "rate_ratio [skeptical] vs realised mean of 30 factory log RRs",
+          "truth": 0.8403,
+          "mean": 0.9174,
+          "sd": 0.0704,
+          "eti89": [
+            0.8101,
+            1.0341
+          ],
+          "covered": true,
+          "z": 1.0942
+        },
+        {
+          "name": "rate_ratio [informative_discounted]",
+          "truth": 0.85,
+          "mean": 0.7958,
+          "sd": 0.0832,
+          "eti89": [
+            0.6679,
+            0.9335
+          ],
+          "covered": true,
+          "z": -0.6508
+        },
+        {
+          "name": "rate_ratio [informative_discounted] vs realised mean of 30 factory log RRs",
+          "truth": 0.8403,
+          "mean": 0.7958,
+          "sd": 0.0832,
+          "eti89": [
+            0.6679,
+            0.9335
+          ],
+          "covered": true,
+          "z": -0.5348
+        },
+        {
+          "name": "rate_ratio [informative_studentt]",
+          "truth": 0.85,
+          "mean": 0.777,
+          "sd": 0.0658,
+          "eti89": [
+            0.6824,
+            0.8902
+          ],
+          "covered": true,
+          "z": -1.1103
+        },
+        {
+          "name": "rate_ratio [informative_studentt] vs realised mean of 30 factory log RRs",
+          "truth": 0.8403,
+          "mean": 0.777,
+          "sd": 0.0658,
+          "eti89": [
+            0.6824,
+            0.8902
+          ],
+          "covered": true,
+          "z": -0.9635
+        },
+        {
+          "name": "rate_ratio [informative_no_trend]",
+          "truth": 0.85,
+          "mean": 0.7778,
+          "sd": 0.0437,
+          "eti89": [
+            0.7082,
+            0.8489
+          ],
+          "covered": false,
+          "z": -1.6514
+        },
+        {
+          "name": "rate_ratio [informative_no_trend] vs realised mean of 30 factory log RRs",
+          "truth": 0.8403,
+          "mean": 0.7778,
+          "sd": 0.0437,
+          "eti89": [
+            0.7082,
+            0.8489
+          ],
+          "covered": true,
+          "z": -1.4307
+        },
+        {
+          "name": "rate_ratio [weakly_informative_no_trend]",
+          "truth": 0.85,
+          "mean": 0.7931,
+          "sd": 0.0508,
+          "eti89": [
+            0.716,
+            0.8764
+          ],
+          "covered": true,
+          "z": -1.1192
+        },
+        {
+          "name": "rate_ratio [weakly_informative_no_trend] vs realised mean of 30 factory log RRs",
+          "truth": 0.8403,
+          "mean": 0.7931,
+          "sd": 0.0508,
+          "eti89": [
+            0.716,
+            0.8764
+          ],
+          "covered": true,
+          "z": -0.9292
+        },
+        {
+          "name": "sigma_factory",
+          "truth": 0.35,
+          "mean": 0.2648,
+          "sd": 0.056,
+          "eti89": [
+            0.1838,
+            0.3571
+          ],
+          "covered": true,
+          "z": -1.5222
+        },
+        {
+          "name": "nb_alpha",
+          "truth": 10.0,
+          "mean": 19.3869,
+          "sd": 10.9148,
+          "eti89": [
+            8.2236,
+            39.5927
+          ],
+          "covered": true,
+          "z": 0.86
+        },
+        {
+          "name": "intercept (log baseline rate)",
+          "truth": -5.8781,
+          "mean": -5.8539,
+          "sd": 0.0731,
+          "eti89": [
+            -5.9702,
+            -5.7395
+          ],
+          "covered": true,
+          "z": 0.3316
+        },
+        {
+          "name": "trend [weakly_informative]",
+          "truth": -0.03,
+          "mean": -0.0153,
+          "sd": 0.0492,
+          "eti89": [
+            -0.0952,
+            0.0615
+          ],
+          "covered": true,
+          "z": 0.2985
+        },
+        {
+          "name": "trend [skeptical]",
+          "truth": -0.03,
+          "mean": -0.0556,
+          "sd": 0.0382,
+          "eti89": [
+            -0.1162,
+            0.0062
+          ],
+          "covered": true,
+          "z": -0.6706
+        }
+      ],
+      "report_claims": [
+        {
+          "quote": "The weak-prior ETI covers 0.85, and the informative ETI covers it near its upper edge.",
+          "verdict": "MATCHES",
+          "note": "Weak: 0.820 [0.676, 0.981], z = -0.31. Informative main fit: 0.775 [0.682, 0.874], z = -1.25 (refit: [0.686, 0.871])."
+        },
+        {
+          "quote": "The trend is estimated near zero even though the simulated trend is −3%/year.",
+          "verdict": "MATCHES",
+          "note": "Trend 0.004 [-0.058, 0.065]; truth -0.03 is covered (z = +0.88), so 'near zero' is a point-estimate statement, not a miss."
+        },
+        {
+          "quote": "Pre-registered pass bars, all met ... 1. The weak-prior ETI covers the truth.",
+          "verdict": "MATCHES",
+          "note": "As above."
+        },
+        {
+          "quote": "Without the trend term the data SE nearly halves (0.065 vs 0.120). That precision comes from crediting all background decline to the program, which here biases the estimate toward a larger effect: about −0.06 on the log scale, matching −3%/yr × 2 years between the period midpoints.",
+          "verdict": "MATCHES",
+          "note": "Effect-prior-removed log RR: no-trend -0.238 (SE 0.065) vs trend -0.216 (SE 0.120). No-trend minus truth = -0.075 (minus the realised mean of the 30 factory log RRs: -0.064). Caveat: in this dataset the with-trend estimate is itself -0.054 from the truth, so dropping the trend shifts the estimate by only -0.02; the -0.06 is the bias of the no-trend estimate against the truth (and the expected size of an omitted -3%/yr trend), not the gap between the two fits. Not stated in the report: the informative no-trend 89% ETI [0.708, 0.849] just excludes 0.85."
+        },
+        {
+          "quote": "Simulated truth: typical-factory RR 0.85; factory SD of log RR 0.10; trend −3%/year; seasonality ±10%; NegBinomial α = 10.",
+          "verdict": "MATCHES",
+          "note": "truth.json and simulator re-run agree."
+        },
+        {
+          "quote": "(not claimed: sigma_effect, sigma_factory, nb_alpha, intercept)",
+          "verdict": "NOT CLAIMED",
+          "note": "All covered: sigma_effect 0.095 [0.021, 0.198]; sigma_factory 0.265 [0.184, 0.357] (truth 0.35, near upper edge, z = -1.52); nb_alpha 19.4 [8.2, 39.6]; intercept -5.854 [-5.970, -5.740] vs -5.878."
+        }
+      ],
+      "integrity_checks": {
+        "regenerated_data_matches_csv": true,
+        "truth_json_matches_simulator": true,
+        "main_nc_equals_informative_refit": false
+      },
+      "source_files": [
+        "prior-sensitivity-check/with_skill/outputs/safety-program/inference_data.nc",
+        "prior-sensitivity-check/with_skill/outputs/safety-program/refits/*.nc (7 files)",
+        "prior-sensitivity-check/with_skill/outputs/data/truth.json",
+        "prior-sensitivity-check/with_skill/outputs/data/injuries.csv",
+        "prior-sensitivity-check/with_skill/outputs/helpers.py",
+        "prior-sensitivity-check/with_skill/outputs/safety-program/report.md"
+      ]
+    },
+    "troubleshooting-divergences": {
+      "primary_model": "fixed model = non-centered, target_accept 0.95 (results/noncentered_ta095_inference_data.nc); reference = exact posterior by 1-D quadrature over tau, re-derived independently (Sherman-Morrison/determinant-lemma marginal likelihood, 400,001-point log-tau grid, cross-checked with adaptive quadrature)",
+      "exact_reference_recomputed": {
+        "p_tau_lt_1": 0.20537,
+        "tau_q055": 0.26373,
+        "tau_q945": 9.16224,
+        "tau_q05": 0.23971,
+        "tau_mean": 3.46992,
+        "mu_mean": 5.0602,
+        "mu_sd": 3.94915,
+        "mass_check": 1.0,
+        "p_tau_lt_1_adaptive_quad": 0.20537
+      },
+      "estimands": [
+        {
+          "name": "P(tau < 1 | y)",
+          "truth": 0.2054,
+          "mean": 0.2165,
+          "sd": 0.0099,
+          "eti89": [
+            0.2007,
+            0.2323
+          ],
+          "covered": true,
+          "z": 1.1283,
+          "note": "truth = exact posterior value (quadrature); mean = MCMC estimate from the fixed fit; sd = its Monte Carlo SE (arviz-stats mcse); eti89 = estimate +/- 1.598 MCSE; covered = exact value inside that Monte Carlo interval; z in MCSE units."
+        },
+        {
+          "name": "tau 5.5% quantile (lower 89% ETI bound)",
+          "truth": 0.2637,
+          "mean": 0.2212,
+          "sd": 0.0296,
+          "eti89": [
+            0.1738,
+            0.2686
+          ],
+          "covered": true,
+          "z": -1.4344,
+          "note": "truth = exact posterior value (quadrature); mean = MCMC estimate from the fixed fit; sd = its Monte Carlo SE (arviz-stats mcse); eti89 = estimate +/- 1.598 MCSE; covered = exact value inside that Monte Carlo interval; z in MCSE units."
+        },
+        {
+          "name": "tau 94.5% quantile (upper 89% ETI bound)",
+          "truth": 9.1622,
+          "mean": 8.9797,
+          "sd": 0.1756,
+          "eti89": [
+            8.699,
+            9.2604
+          ],
+          "covered": true,
+          "z": -1.0395,
+          "note": "truth = exact posterior value (quadrature); mean = MCMC estimate from the fixed fit; sd = its Monte Carlo SE (arviz-stats mcse); eti89 = estimate +/- 1.598 MCSE; covered = exact value inside that Monte Carlo interval; z in MCSE units."
+        },
+        {
+          "name": "E[mu | y]",
+          "truth": 5.0602,
+          "mean": 5.101,
+          "sd": 0.0657,
+          "eti89": [
+            4.996,
+            5.206
+          ],
+          "covered": true,
+          "z": 0.6208,
+          "note": "truth = exact posterior value (quadrature); mean = MCMC estimate from the fixed fit; sd = its Monte Carlo SE (arviz-stats mcse); eti89 = estimate +/- 1.598 MCSE; covered = exact value inside that Monte Carlo interval; z in MCSE units."
+        }
+      ],
+      "supplementary": [
+        {
+          "name": "tau vs data-generating value 3 (fixed fit posterior)",
+          "truth": 3.0,
+          "mean": 3.452,
+          "eti89": [
+            0.2212,
+            8.9797
+          ],
+          "covered": true
+        },
+        {
+          "name": "mu vs data-generating value 5 (fixed fit posterior)",
+          "truth": 5.0,
+          "mean": 5.101,
+          "covered": true
+        },
+        {
+          "name": "broken/illustrative fits: P(tau<1) vs exact 0.2054",
+          "centered_frozen": 0.3142,
+          "centered_mild": 0.0272,
+          "longer_seed1887": 0.0663,
+          "longer_seed1891": 0.0642,
+          "noncentered_ta080": 0.2037
+        }
+      ],
+      "report_claims": [
+        {
+          "quote": "P(tau < 1 | y) = 0.205; exact 89% ETI of tau = [0.26, 9.16].",
+          "verdict": "MATCHES",
+          "note": "Independent quadrature: 0.20537; [0.2637, 9.1622]; also matches saved exact_reference.json (0.205369, q05 0.23971)."
+        },
+        {
+          "quote": "The long non-centered reference run (4 × 10,000 draws) agrees: 0.203.",
+          "verdict": "NOT VERIFIED",
+          "note": "Reference-run draws were not saved; only the summary in demo_meta.json (0.2027) exists, which agrees with the exact 0.2054."
+        },
+        {
+          "quote": "Its 89% ETI for tau was [0.22, 8.98].",
+          "verdict": "MATCHES",
+          "note": "Fixed fit: [0.221, 8.980]; vs exact [0.264, 9.162], the endpoints differ by -1.4 and -1.0 MCSE. P(tau<1) = 0.2165 (MCSE 0.0099) vs 0.2054."
+        },
+        {
+          "quote": "Mild ... R-hat 1.03 on tau, 1 divergence ... Its 89% ETI for tau was [1.17, 10.4], against the exact [0.26, 9.16]. Its mu was fine: posterior mean 5.15, vs 5.10 for the fixed model.",
+          "verdict": "MATCHES",
+          "note": "R-hat(tau) 1.0297; divergences 1; ETI [1.173, 10.397]; mu 5.153 vs fixed 5.101 (exact 5.060); bulk ESS(tau) 245."
+        },
+        {
+          "quote": "Frozen ... 37 divergences, all in chain 2. That chain repeated one draw 1000 times (acceptance 0), stuck at tau = 0.71 ... Its mean log-density was −43, against −53 to −56 for the other chains ... R-hat was 1.53 for mu and 1.41 for tau",
+          "verdict": "MATCHES",
+          "note": "Divergences per chain [0, 0, 37, 0]; chain 2 holds one unique tau value 0.7065; mean logp per chain [-53.5, -56.1, -43.4, -53.2]; R-hat mu 1.532, tau 1.411."
+        },
+        {
+          "quote": "deleting the stuck chain dropped R-hat from 1.41 to 1.04, about your 1.03, while P(tau < 1) moved from 0.31 to 0.09. The exact value is 0.205",
+          "verdict": "MATCHES",
+          "note": "R-hat(tau) 1.411 -> 1.042; P(tau<1) 0.314 -> 0.086."
+        },
+        {
+          "quote": "In 2 of 10 runs (seeds 1887 and 1891), R-hat ≤ 1.01 and bulk/tail ESS ≥ 400 held on every parameter. Divergences were only 0.06% and 0.11%, spread over all 4 chains. Yet P(tau < 1) was 0.066 and 0.064, about 3× too small.",
+          "verdict": "MATCHES",
+          "note": "Max R-hat 1.0092 / 1.0076; min bulk ESS 676 / 515; divergences 9 and 18 of 16,000 (0.056%, 0.113%), all 4 chains; P(tau<1) 0.0663 / 0.0642. Caveat: the tail-ESS part depends on the definition. With arviz-stats 1.3's default (0.11/0.89 quantiles, from ci_prob 0.89) min tail ESS is 728 / 421; with the classic 5%/95% tail ESS (Vehtari et al. 2021) seed 1891's tau tail ESS is 262 < 400, so under that definition seed 1891 would not pass."
+        },
+        {
+          "quote": "(10-seed sweep table: fits with 0 divergences, R-hat failures, worst R-hat, min ESS, P(tau<1) mean [range], RMSE vs exact 0.205)",
+          "verdict": "MATCHES",
+          "note": "Every cell reproduces, to rounding, from results/sweep_per_seed.csv and ladder_rungs_per_seed.csv. These CSVs are the runs' per-seed summaries; the sweep draws were not saved, so the per-seed values themselves could not be recomputed."
+        },
+        {
+          "quote": "23 of 40 centered fits had R-hat between 1.01 and 1.05: At the default target_accept 0.8, all 11 such fits put only 2.7–11.5% of tau's posterior below 1 ... Across all 23, the share ranged from 2.7% to 23.8%",
+          "verdict": "MATCHES",
+          "note": "From sweep_per_seed.csv: 23/40; 11 at ta 0.8, range 0.027-0.115; all 23: 0.027-0.238."
+        },
+        {
+          "quote": "Running longer gave reproducible but biased estimates: P(tau < 1) of 0.086, with a seed-to-seed SE of 0.006, against 0.205.",
+          "verdict": "MATCHES",
+          "note": "0.0864, SE 0.0057 (from ladder_rungs_per_seed.csv)."
+        }
+      ],
+      "source_files": [
+        "troubleshooting-divergences/with_skill/outputs/results/noncentered_ta095_inference_data.nc",
+        "troubleshooting-divergences/with_skill/outputs/results/noncentered_inference_data.nc",
+        "troubleshooting-divergences/with_skill/outputs/results/centered_frozen_inference_data.nc",
+        "troubleshooting-divergences/with_skill/outputs/results/centered_mild_inference_data.nc",
+        "troubleshooting-divergences/with_skill/outputs/results/longer_seed1887_inference_data.nc",
+        "troubleshooting-divergences/with_skill/outputs/results/longer_seed1891_inference_data.nc",
+        "troubleshooting-divergences/with_skill/outputs/results/exact_reference.json",
+        "troubleshooting-divergences/with_skill/outputs/results/demo_meta.json",
+        "troubleshooting-divergences/with_skill/outputs/results/sweep_per_seed.csv",
+        "troubleshooting-divergences/with_skill/outputs/results/ladder_rungs_per_seed.csv",
+        "troubleshooting-divergences/with_skill/outputs/exact_reference.py",
+        "troubleshooting-divergences/with_skill/outputs/demo_model.py",
+        "troubleshooting-divergences/with_skill/outputs/answer.md"
+      ]
+    }
+  },
+  "summary": {
+    "count-data-overdispersion": {
+      "estimands_covered": "4/4",
+      "worst_abs_z": 1.4,
+      "claims_matched": "9/9",
+      "mismatches": [],
+      "not_verified": []
+    },
+    "hierarchical-schools": {
+      "estimands_covered": "2/4",
+      "worst_abs_z": 2.31,
+      "claims_matched": "6/6",
+      "mismatches": [],
+      "not_verified": [
+        "across 50 new datasets at the same truth, the posterior means average 61.7 / 5.01 / 9.98 / 0.209 and 89% coverage is 0.82–0.92."
+      ]
+    },
+    "logistic-regression-churn": {
+      "estimands_covered": "4/4",
+      "worst_abs_z": 0.62,
+      "claims_matched": "4/4",
+      "mismatches": [],
+      "not_verified": []
+    },
+    "model-comparison-houses": {
+      "estimands_covered": "4/4",
+      "worst_abs_z": 1.15,
+      "claims_matched": "4/4",
+      "mismatches": [],
+      "not_verified": []
+    },
+    "prior-elicitation-report": {
+      "estimands_covered": "2/2",
+      "worst_abs_z": 1.31,
+      "claims_matched": "4/4",
+      "mismatches": [],
+      "not_verified": []
+    },
+    "prior-sensitivity-check": {
+      "estimands_covered": "4/4",
+      "worst_abs_z": 1.25,
+      "claims_matched": "5/5",
+      "mismatches": [],
+      "not_verified": []
+    },
+    "troubleshooting-divergences": {
+      "estimands_covered": "4/4",
+      "worst_abs_z": 1.43,
+      "claims_matched": "9/9",
+      "mismatches": [],
+      "not_verified": [
+        "The long non-centered reference run (4 × 10,000 draws) agrees: 0.203."
+      ]
+    }
+  }
+}

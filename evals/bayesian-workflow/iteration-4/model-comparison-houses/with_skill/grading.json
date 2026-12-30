@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "Uses az.compare() or az.loo() for LOO-CV comparison",
+      "passed": true,
+      "evidence": "code/compare_models.py: loos = {n: azs.loo(idatas[n], pointwise=True)}; cmp = azs.compare(loos, method='stacking', round_to='none'); kfold_logo.py uses azs.loo_kfold + azs.compare. comparison/compare.csv exists."
+    },
+    {
+      "text": "Reports ELPD values with standard errors",
+      "passed": true,
+      "evidence": "Report table A: hierarchical ELPD 211.9 SE 15.8; pooled -52.1 SE 16.0 (matches comparison.json elpd 211.93/se 15.83, -52.09/16.03); table B LOGO ELPD with SE."
+    },
+    {
+      "text": "Reports ELPD difference between models with its standard error (dse)",
+      "passed": true,
+      "evidence": "Report: pooled ΔELPD -264.0, dse (iid) 17.6, clustered SE 54.8; comparison.json elpd_diff -264.02, dse 17.60."
+    },
+    {
+      "text": "Interprets ELPD difference using magnitude thresholds (2x or 4x dse)",
+      "passed": false,
+      "evidence": "The report expresses differences as multiples of SE ('ΔELPD = 264 is 15 x the iid dse and 4.8 x the conservative neighborhood-clustered SE'; '+5.8 is under 1 SE') but never states a 2x or 4x dse decision threshold; next steps say only 'when its gain is several clustered SEs'. Consistent with the skill (references/model-comparison.md: 'Do not reduce the decision to a fixed threshold on elpd_diff / dse'), so the assertion conflicts with current skill guidance."
+    },
+    {
+      "text": "Checks and reports Pareto k diagnostics",
+      "passed": true,
+      "evidence": "comparison.json loo.hierarchical max_k_before_correction 0.762 > good_k 0.7; report: 'Obs 498, the only sale in N33, had Pareto k = 0.76', fixed with azs.reloo; khat_*.png from azp.plot_khat."
+    },
+    {
+      "text": "Mentions stacking weights as a complementary tool",
+      "passed": true,
+      "evidence": "Report: 'Bayesian stacking puts 0.99 of the weight on it'; Weight column in both tables; next steps: 'If the comparison is close, average predictions with the stacking weights.'"
+    },
+    {
+      "text": "Suggests preferring the simpler model if models are indistinguishable",
+      "passed": false,
+      "evidence": "No such suggestion. For the indistinguishable case (leave-neighborhood-out ΔELPD +5.8, clustered SE 18.9) the report still recommends the hierarchical model ('prefer the hierarchical model. It contains the pooled model as the special case'), and for close comparisons it recommends stacking-weight averaging, not the simpler model. grep for 'simpler/parsimon' in report and code returns nothing."
+    },
+    {
+      "text": "Provides a comparison table or structured output format",
+      "passed": true,
+      "evidence": "Report tables A and B (ELPD, SE, ΔELPD, dse, clustered SE, p_worse, weight, p_loo) plus predictive-metric table; comparison/compare.csv and comparison.json."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 2,
+    "total": 8,
+    "pass_rate": 0.75
+  }
+}
