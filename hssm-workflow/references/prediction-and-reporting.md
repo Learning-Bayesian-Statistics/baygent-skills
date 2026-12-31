@@ -61,7 +61,12 @@ idata.to_netcdf(results_dir / "posterior.nc")
 
 Name the sampler: HSSM does not choose nutpie by itself. If nutpie is unavailable,
 use `sampler="pymc"` and record it; in a script on macOS or Windows, that one needs
-`cores=1` or an `if __name__ == "__main__":` guard, otherwise it hangs. Record the actual
+`cores=1` or an `if __name__ == "__main__":` guard, otherwise it hangs.
+
+We checked nutpie against PyMC's sampler on this flat analytical model only. For
+hierarchical models or other likelihoods, compare the two before relying on nutpie.
+
+Record the actual
 package versions, seed, draws/tuning and chain configuration. Choose budgets
 for the analysis; a small execution smoke run would not establish adequate
 posterior inference.
