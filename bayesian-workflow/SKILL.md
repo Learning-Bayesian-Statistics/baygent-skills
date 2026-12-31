@@ -46,7 +46,7 @@ mamba install -c conda-forge pymc nutpie arviz arviz-stats arviz-plots preliz ne
 
 Keep `netcdf4` and `h5netcdf`: without them, saving a fit fails after sampling.
 
-On PyMC 5, pin `nutpie<0.16.10`: later releases can't save InferenceData with ArviZ 0.23.
+On PyMC 5, use `pip install nutpie==0.16.9` (not on conda-forge): earlier releases lack `adaptation="low_rank"`, and later ones can't save InferenceData with ArviZ 0.23.
 
 See **Stack compatibility** below for the PyMC 5.x vs 6.x / ArviZ 0.23 vs 1.x notes.
 
