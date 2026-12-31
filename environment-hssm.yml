@@ -1,0 +1,25 @@
+# HSSM environment for the hssm-workflow skill and its example. Separate from the Bambi one:
+# HSSM 0.7 needs numpy<2.5 and Bambi<0.22. Tested with uv on macOS arm64, not with mamba.
+name: baygent-hssm
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - graphviz
+  - pip
+  - pip:
+    - hssm==0.7.0
+    - bambi==0.21.0
+    - pymc==6.5.1
+    - nutpie==0.16.11
+    - pytensor==3.4.1
+    - numpy==2.4.6
+    - ssm-simulators==0.17.1
+    - arviz==1.4.0
+    - arviz-stats==1.4.0
+    - arviz-plots==1.4.0
+    - marimo==0.26.1
+    - netcdf4
+    - h5netcdf
+    - pytest
+    - hddm-wfpt==0.1.7  # independent density check in the tests

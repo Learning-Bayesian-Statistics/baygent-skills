@@ -1,0 +1,117 @@
+{
+  "date": "2026-10-24",
+  "method": "skill-creator run_eval.py; claude -p --model claude-opus-5-5; 3 runs per query; one query at a time (parallel runs see each other's skill copies and score ~1/3); the user's installed plugins and skills were present",
+  "skill_name": "hssm-workflow",
+  "description": "Fit and assess sequential-sampling models of choice and reaction time with HSSM: drift-diffusion (DDM) and related evidence-accumulation models for two-alternative forced-choice (2AFC) tasks. Use when the user asks for HSSM, a drift-diffusion or diffusion decision model, DDM parameters (drift rate, boundary separation, starting point, non-decision time), or a joint choice/RT predictive check. Guides response coding, RT units, likelihood selection, parameter support and native HSSM prediction; delegates shared diagnostics and reporting to bayesian-workflow. The initial implementation covers a flat analytical DDM. Preserve explicit requests for ordinary RT regression, raw PyMC custom likelihoods, or BayesFlow/LAN training.",
+  "summary": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0
+  },
+  "results": [
+    {
+      "query": "Use HSSM 0.5 to fit a flat analytical drift-diffusion model to my reaction times in seconds and choices coded -1/+1. Inspect priors and report joint predictive checks.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "My HSSM DataTree stores rt,response as a two-component outcome. Help prepare separate RT and binary-choice PPC-PIT checks without losing trial alignment or calling them joint calibration.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Review the prior for nondecision time in my HSSM DDM. It sometimes exceeds the fastest observed RT; explain the support policy before we run any sampling.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "I have a fitted hssm.HSSM model and saved posterior predictive draws. Use HSSM's native plots to compare choice proportions and RT quantiles and write a diagnostic report.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Use Bambi for a Bernoulli regression of survey support with a varying intercept by region. There are no reaction-time observations.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Build a custom diffusion likelihood directly in PyMC. Keep my explicit PyMC implementation; do not use HSSM.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Train a BayesFlow amortized posterior network for my simulator and evaluate it on held-out simulations. Do not fit an HSSM model.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Make a histogram of these reaction times and count the two response labels. I only want descriptive summaries, with no probabilistic model or fitting.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "I ran a two-alternative forced-choice experiment and recorded each choice and response time. Fit a drift-diffusion model to estimate drift rate, boundary separation and non-decision time.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Model my reaction-time and accuracy data with an evidence-accumulation (sequential sampling) model and check whether it reproduces the RT quantiles of correct and error responses.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Which parameters of a diffusion decision model can my choice and response-time data constrain, and how should I code the two responses before fitting?",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Regress log reaction time on trial number and condition with a Bayesian linear model. I do not need a decision or diffusion model.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Simulate a few trials from a drift-diffusion process in numpy to make a teaching figure of evidence paths. No fitting or inference.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    }
+  ]
+}
