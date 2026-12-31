@@ -40,7 +40,7 @@ BAYGENT_RUN_HSSM=1 marimo export html examples/hssm-workflow/analytical_ddm.py \
 This explicit command-line opt-in runs the whole workflow, bypassing both
 interactive review buttons; inspect its saved prior checks when assessing the run.
 It is a real computation: 300 generated trials, four chains, 1,000 tuning and
-1,000 retained draws per chain, using HSSM's `pymc` sampler and one process.
+1,000 retained draws per chain, using nutpie.
 The environment variable is off by default. Use `--force` to replace an export.
 `BAYGENT_OUTPUT_ROOT=/another/folder` changes the results root; rerunning writes
 to the same analysis folder. Generated results are gitignored.

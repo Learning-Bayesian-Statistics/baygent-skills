@@ -69,7 +69,7 @@ Every skill follows the Agent Skills spec:
 
 ### Code style
 - PyMC 5+ syntax with coords and dims; the bayesian-workflow scripts are dual-compatible with PyMC 5 and 6 via capability detection (`hasattr` / try-import / field-name fallbacks), not version branches
-- nutpie sampler by default; the HSSM analytical-DDM example explicitly selects HSSM's `pymc` sampler for its own scoped baseline
+- nutpie sampler by default
 - Descriptive seeds: `RANDOM_SEED = sum(map(ord, "analysis-name"))`
 - xarray-first for InferenceData operations
 

@@ -55,16 +55,16 @@ the positive-RT input convention.
 ## Fit and save
 
 ```python
-idata = model.sample(sampler="pymc", chains=4, cores=1, random_seed=RANDOM_SEED)
+idata = model.sample(sampler="nutpie", chains=4, random_seed=RANDOM_SEED)
 idata.to_netcdf(results_dir / "posterior.nc")
 ```
 
-In a script on macOS or Windows, `cores` above 1 needs an
-`if __name__ == "__main__":` guard; without it, sampling hangs. Record the actual
+Name the sampler: HSSM does not choose nutpie by itself. If nutpie is unavailable,
+use `sampler="pymc"` and record it; in a script on macOS or Windows, that one needs
+`cores=1` or an `if __name__ == "__main__":` guard, otherwise it hangs. Record the actual
 package versions, seed, draws/tuning and chain configuration. Choose budgets
 for the analysis; a small execution smoke run would not establish adequate
-posterior inference. Do not inherit a blanket “always nutpie” requirement from
-a generic raw-PyMC example without verifying HSSM's applicable backend.
+posterior inference.
 
 `sample` normally computes log likelihood; inspect the returned group rather
 than assuming that every sampling configuration does. To request it through

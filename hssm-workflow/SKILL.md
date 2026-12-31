@@ -79,7 +79,7 @@ a full analysis, complete this sequence within the user's execution scope.
 5. **Check prior predictions.** When execution is in scope, call
    `model.sample_prior_predictive(...)` and inspect RT ranges, tails and choice
    proportions using HSSM's predictive surfaces before fitting.
-6. **Fit and save.** Use `model.sample(sampler="pymc", ...)` for the explicit
+6. **Fit and save.** Use `model.sample(sampler="nutpie", ...)` for the
    analytical path shown here; record sampler settings and a descriptive seed.
    Save its returned DataTree before subsequent processing.
 7. **Check posterior predictions.** Use

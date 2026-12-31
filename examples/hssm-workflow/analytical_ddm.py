@@ -99,6 +99,7 @@ def generate_teaching_data(
             "ssm-simulators",
             "bambi",
             "pymc",
+            "nutpie",
             "arviz",
             "arviz-stats",
             "marimo",
@@ -341,11 +342,10 @@ def fit_ddm(RANDOM_SEED, mo, model, os, output_dir, prior_review):
         ),
     )
     sampler_settings = {
-        "sampler": "pymc",
+        "sampler": "nutpie",
         "draws": 1000,
         "tune": 1000,
         "chains": 4,
-        "cores": 1,
         "random_seed": RANDOM_SEED + 2,
         "target_accept": 0.9,
     }

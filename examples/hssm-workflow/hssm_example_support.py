@@ -634,6 +634,7 @@ def write_report(
             "hssm",
             "bambi",
             "pymc",
+            "nutpie",
             "pytensor",
             "ssm-simulators",
             "arviz",
