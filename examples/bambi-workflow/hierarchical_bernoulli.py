@@ -35,8 +35,7 @@ def _(mo):
     they do not make a conditional prediction into a population-wide claim.
 
     This example targets Bambi 0.21 and 0.22 on PyMC 6. The full run uses 1,000 tuning
-    steps and 1,000 retained draws per chain and lets the sampler choose its
-    chain count. `BAYGENT_SMOKE=1` uses two chains with 150 tuning steps and
+    steps and 1,000 retained draws per chain, with four chains. `BAYGENT_SMOKE=1` uses two chains with 150 tuning steps and
     150 retained draws as an execution check. Diagnostic results, rather
     than successful execution, determine whether either fit supports use.
     The final controls change prediction inputs without refitting.
@@ -51,7 +50,7 @@ def _(np, os, pd, result_directory):
     sampling = (
         {"draws": 150, "tune": 150, "chains": 2}
         if smoke
-        else {"draws": 1000, "tune": 1000}
+        else {"draws": 1000, "tune": 1000, "chains": 4}
     )
     output_dir = result_directory("hierarchical-bernoulli")
     regions = ["north", "south", "east", "west", "central", "coast", "valley", "hill"]

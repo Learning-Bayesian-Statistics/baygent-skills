@@ -108,7 +108,7 @@ a full analysis, complete this sequence within the user's execution scope.
   do not change that fact. Follow HSSM's parameter policy when extending to
   hierarchies; there is no universal non-centering rule here.
 - **Keep native HSSM method names and return semantics.** `sample` returns the
-  fitted DataTree; `sample_posterior_predictive` and `log_likelihood` mutate by
+  sampled DataTree; `sample_posterior_predictive` and `log_likelihood` mutate by
   default. Bambi examples are not alternate methods on the HSSM object.
 - **Treat RT and choice as one trial's outcome.** Do not flatten their component
   axis into extra observations or apply scalar PIT to the combined variable.

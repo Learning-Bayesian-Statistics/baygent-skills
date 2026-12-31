@@ -160,7 +160,9 @@ def write_report(
     prediction_summary.to_csv(output_dir / "predictions.csv", index=False)
     summary = az.summary(idata, var_names=var_names, round_to="none")
     summary.to_csv(output_dir / "summary.csv")
-    psense = azs.psense_summary(idata, var_names=var_names)
+    # Scale only the top-level priors: scaling the non-centered offsets too would
+    # flag the group SD falsely.
+    psense = azs.psense_summary(idata, var_names=var_names, prior_var_names=var_names)
     # Shared checker expects parameter -> {prior, likelihood}, not column -> rows.
     _dump(output_dir / "psense.json", psense.to_dict(orient="index"))
 
@@ -234,10 +236,12 @@ def write_report(
         idata,
         var_names=var_names,
         combined=True,
-        point_estimate="median",
     ).savefig(output_dir / "forest.png")
     azp.plot_psense_dist(
-        idata, var_names=var_names, figure_kwargs=figure_kwargs
+        idata,
+        var_names=var_names,
+        prior_var_names=var_names,
+        figure_kwargs=figure_kwargs,
     ).savefig(output_dir / "psense.png")
     plt.close("all")
 
@@ -404,7 +408,11 @@ def write_report(
         "Posterior Predictive Check": (details["ppc_assessment"], None),
         "Calibration": (
             checks["summary"]["calibration"]
-            + " This is a PPC-PIT assessment on the fitted data.",
+            + (
+                " This uses LOO-PIT."
+                if calibration.get("pit_method") == "loo_pit"
+                else " This is a PPC-PIT assessment on the fitted data."
+            ),
             None,
         ),
         "Prior Sensitivity": (

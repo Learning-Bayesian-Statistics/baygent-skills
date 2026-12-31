@@ -386,7 +386,7 @@ def test_sampling_requires_its_own_explicit_activation(
         )
     model.sample.assert_called_once()
     assert model.sample.call_args.kwargs["draws"] == 1000
-    assert model.sample.call_args.kwargs["chains"] == 2
+    assert model.sample.call_args.kwargs["chains"] == 4
     assert not (tmp_path / "posterior.nc").exists()
 
 

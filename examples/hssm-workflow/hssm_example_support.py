@@ -22,11 +22,11 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
 BAYESIAN = REPO / "bayesian-workflow"
-# In a flat DDM, v, a and z jointly fix P(upper), so the fitted model reproduces the
-# observed choice rate by construction: a passing choice check cannot detect misfit.
+# v, a and z can usually adapt to the observed choice rate, so a passing check is weak
+# evidence. A failing one is real: the model can't match choices and RTs together.
 FLAT_DDM_CHOICE_NOTE = (
-    "Not informative for a flat DDM: v, a and z reproduce the observed choice rate "
-    "by construction, so a passing choice check cannot detect misfit."
+    "Weak evidence for a flat DDM: v, a and z can usually adapt to the observed "
+    "choice rate, so passing this check says little about fit."
 )
 sys.path.insert(0, str(REPO / "hssm-workflow" / "scripts"))
 from prepare_rt_choice import save_scalar_views

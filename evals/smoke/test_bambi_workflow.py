@@ -287,6 +287,9 @@ def test_report_preserves_shared_assessments_and_resolves_artifacts(analyses, na
     checks = _strict_json(directory / "check_report.json")
     analysis_details = _strict_json(directory / "analysis.json")
     assert analysis_details["smoke"] is True
+    method = _strict_json(directory / "calibration.json")["pit_method"]
+    assert ("uses LOO-PIT" in report) == (method == "loo_pit")
+    assert ("PPC-PIT assessment" in report) == (method == "ppc_pit")
     for section in ("convergence", "calibration", "psense"):
         assert checks["summary"][section] in report
     for recommendation in checks["next_steps"]:
@@ -338,7 +341,12 @@ def test_sensitivity_json_maps_parameters_to_actual_values(analyses, name):
     parameter_names = list(
         dict.fromkeys(label.split("[", 1)[0] for label in summary_labels)
     )
-    recomputed = azs.psense_summary(analysis["posterior"], var_names=parameter_names)
+    # Scaling the non-centered offsets too would flag the group SD falsely.
+    recomputed = azs.psense_summary(
+        analysis["posterior"],
+        var_names=parameter_names,
+        prior_var_names=parameter_names,
+    )
     assert set(payload) == set(recomputed.index)
     for parameter, row in recomputed.iterrows():
         assert {"prior", "likelihood"} <= payload[parameter].keys()

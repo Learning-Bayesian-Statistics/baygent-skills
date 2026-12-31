@@ -19,6 +19,7 @@ only when authorized by the analysis task:
 
 ```python
 from pathlib import Path
+import matplotlib.pyplot as plt
 import numpy as np
 
 RANDOM_SEED = sum(map(ord, "analytical-ddm"))
@@ -29,8 +30,16 @@ prior = model.sample_prior_predictive(
 )
 prior.to_netcdf(results_dir / "prior_data.nc")
 assert "prior_predictive" in prior.children
-model.plot_predictive(dt=prior, predictive_group="prior_predictive", n_samples=None)
+_, prior_ax = plt.subplots()
+model.plot_predictive(
+    dt=prior, predictive_group="prior_predictive", n_samples=None,
+    hdi=[0.5, 0.89], ax=prior_ax,
+)
 ```
+
+Give each plot its own axes: without `ax`, HSSM draws on the current ones and the
+posterior check lands on top of the prior check. Its `hdi` argument draws
+equal-tailed intervals and defaults to 50% and 94%, so pass ArviZ's 89%.
 
 Save the returned plot using its actual Matplotlib/Seaborn surface. For this
 unfaceted call the return is an Axes, whose figure can be saved with
@@ -46,11 +55,12 @@ the positive-RT input convention.
 ## Fit and save
 
 ```python
-idata = model.sample(sampler="pymc", random_seed=RANDOM_SEED)
+idata = model.sample(sampler="pymc", chains=4, cores=1, random_seed=RANDOM_SEED)
 idata.to_netcdf(results_dir / "posterior.nc")
 ```
 
-HSSM's analytical path supports this sampler selection. Record the actual
+In a script on macOS or Windows, `cores` above 1 needs an
+`if __name__ == "__main__":` guard; without it, sampling hangs. Record the actual
 package versions, seed, draws/tuning and chain configuration. Choose budgets
 for the analysis; a small execution smoke run would not establish adequate
 posterior inference. Do not inherit a blanket “always nutpie” requirement from
@@ -65,13 +75,19 @@ two independent likelihood factors merely because they occupy two columns.
 
 ## Posterior predictive evidence
 
+If prior sensitivity is in scope, first run the prior-density bridge in
+[priors-and-links.md](priors-and-links.md), so the saved artifact includes `log_prior`.
+
 ```python
 predictive = model.sample_posterior_predictive(
     dt=idata, inplace=False, draws=None, random_seed=RANDOM_SEED
 )
 assert "posterior_predictive" in predictive.children
 predictive.to_netcdf(results_dir / "inference_data.nc")
-model.plot_predictive(dt=predictive, n_samples=None)
+_, posterior_ax = plt.subplots()
+model.plot_predictive(
+    dt=predictive, n_samples=None, hdi=[0.5, 0.89], ax=posterior_ax
+)
 ```
 
 Check that predictions refer to the original rows and that `rt` and `response`
@@ -146,9 +162,10 @@ Do not flatten the original component axis into observations.
 
 Interpret each scalar check as **fitted-data marginal PPC-PIT**. In-sample PPC-PIT is
 conservative (the data are used twice): an under-confident failure is rated
-`inconclusive (in-sample)`, not misfit. In a flat DDM, `v`, `a` and `z` reproduce
-the observed choice rate by construction, so a *passing* choice check is not
-informative; report it as such rather than as excellent calibration. Even agreement
+`inconclusive (in-sample)`, not misfit. In a flat DDM, `v`, `a` and `z` can
+usually adapt to the observed choice rate, so a *passing* choice check is weak
+evidence; report it as such rather than as excellent calibration. A *failing* one
+is real evidence that the model can't match choices and RTs together. Even agreement
 of both marginals does not establish joint, conditional or held-out calibration.
 The choice-proportion and response-conditional RT checks remain necessary domain
 evidence. Keep the two shared assessment outputs distinct, with these scope

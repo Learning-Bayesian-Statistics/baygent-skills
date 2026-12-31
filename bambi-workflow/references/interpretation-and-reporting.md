@@ -10,7 +10,7 @@ joint density of hierarchical models.
 
 ```python
 idata = model.fit(
-    inference_method="nutpie", omit_offsets=False, random_seed=RANDOM_SEED
+    inference_method="nutpie", chains=4, omit_offsets=False, random_seed=RANDOM_SEED
 )
 idata.to_netcdf(results_dir / "inference_data.nc")
 
@@ -23,8 +23,9 @@ idata.to_netcdf(results_dir / "inference_data.nc")
 ```
 
 Use `inference_method="pymc"` if nutpie is unavailable and record the choice.
-Keep normal chain selection unless a resource constraint or controlled smoke
-test justifies explicit chains. Small draws/tuning budgets test the API path;
+In a script on macOS or Windows, that sampler also needs an
+`if __name__ == "__main__":` guard or `cores=1`; otherwise it hangs. Pass `chains=4`
+explicitly: the default depends on the CPU count. Small draws/tuning budgets test the API path;
 they do not demonstrate adequate inference.
 
 Check that `posterior`, `sample_stats`, `observed_data`, `posterior_predictive`,
@@ -91,7 +92,7 @@ prediction.summary.to_csv(results_dir / "predictions.csv", index=False)
 
 For Bernoulli, `target="mean"` selects `p`; for Gaussian it selects `mu`.
 Report the summary's posterior mean and 89% HDI with the full conditioning target.
-For a fitted Gaussian `y ~ x + z` model, a native outcome-scale comparison
+For a Gaussian `y ~ x + z` model, a native outcome-scale comparison
 between `x=0` and `x=1` at `z=0` is:
 
 ```python
@@ -138,12 +139,16 @@ shared interpreter:
 ```python
 from arviz_stats import psense_summary
 
-sensitivity = psense_summary(idata, var_names=["age_centered", "urban"])
+top_level = [name for name in idata["log_prior"].data_vars if not name.endswith("_offset")]
+sensitivity = psense_summary(
+    idata, var_names=["age_centered", "urban"], prior_var_names=top_level
+)
 sensitivity.to_csv(results_dir / "psense.csv")
 sensitivity.to_json(results_dir / "psense.json", orient="index")
 ```
 
-Adjust `var_names` to the fitted model. Supply this file to shared
+Adjust `var_names` to the model. Without `prior_var_names`, the `Normal(0, 1)`
+offsets are scaled too, and the group SD can be flagged falsely. Supply this file to shared
 `check_diagnostics.py --psense ...`; the JSON must map parameter names to
 `prior`/`likelihood` values. A default column-oriented JSON silently changes
 that meaning. Inspect warnings and returned assessments; a filename alone does

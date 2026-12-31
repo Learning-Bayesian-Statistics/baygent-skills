@@ -47,8 +47,8 @@ marimo edit examples/bambi-workflow/gaussian_regression.py
 marimo edit examples/bambi-workflow/hierarchical_bernoulli.py
 ```
 
-A normal run uses 1,000 tuning and 1,000 retained draws per chain, with Bambi's
-normal chain selection. Each notebook saves immediately after sampling as
+A normal run uses 1,000 tuning and 1,000 retained draws per chain, with four
+chains. Each notebook saves immediately after sampling as
 `results/<analysis>/posterior.nc`, then saves the completed original-data
 predictive/log-density artifact as `inference_data.nc`. The report and figures
 live beside it. `BAYGENT_OUTPUT_ROOT=/another/folder` changes the results root;

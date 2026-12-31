@@ -574,7 +574,7 @@ def _executive_choice_text(report):
 def test_flat_ddm_choice_pass_is_not_rated(reporting, evidence):
     report, _ = reporting.assemble_report(**evidence)
     choice = _executive_choice_text(report).lower()
-    assert "not informative" in choice
+    assert "weak evidence" in choice
     assert "excellent" not in choice
 
 
@@ -601,13 +601,13 @@ def test_in_sample_inconclusive_margin_is_reported(reporting, checker, evidence)
     assert any("rt marginal" in action and "double use" in action for action in actions)
 
 
-def test_flat_ddm_choice_pass_leads_with_not_informative_in_calibration(
+def test_flat_ddm_choice_pass_leads_with_weak_evidence_in_calibration(
     reporting, evidence
 ):
     report, _ = reporting.assemble_report(**evidence)
     calibration = report.split("## Calibration\n")[1].split("\n## ")[0]
     choice = calibration.split("**Marginal choice (+1):** ")[1].split("\n")[0]
-    assert choice.startswith("Not informative for a flat DDM")
+    assert choice.startswith("Weak evidence for a flat DDM")
     assert (
         "(shared check: " + evidence["margins"]["choice"]["summary"]["calibration"]
         in choice

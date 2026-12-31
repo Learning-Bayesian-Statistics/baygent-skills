@@ -58,7 +58,7 @@ For causal claims, use `causal-inference` for identification and assumptions.
 
 ## Workflow overview
 
-For an existing fitted model or a focused question, enter at the relevant step.
+For an existing sampled model or a focused question, enter at the relevant step.
 A full analysis follows this sequence.
 
 1. **Frame the question.** Identify the outcome, observational unit, grouping,
@@ -156,7 +156,7 @@ The reporting reference explains optional LOO-PIT and sensitivity inputs.
 
 | Symptom | Check and next action |
 |---|---|
-| Binary outcome fitted as continuous | Verify `family="bernoulli"` and the encoded success event. |
+| Binary outcome modeled as continuous | Verify `family="bernoulli"` and the encoded success event. |
 | Prior predictions are implausible | Inspect resolved priors, predictor units and the link; revise and rerun before fitting. |
 | Divergences or poor mixing | Follow Bayesian diagnostics; inspect separation, sparse groups and prior scales. Record Bambi's existing non-centered default. |
 | `predict` returns `None` | It mutated the supplied artifact; use `inplace=False` when a separate return value is needed. |

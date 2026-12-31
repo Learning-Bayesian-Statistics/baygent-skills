@@ -36,8 +36,8 @@ def _(mo):
     diagnostic verdict; a completed fit is not itself evidence of reliability.
 
     This example targets Bambi 0.21 and 0.22 on PyMC 6. Run normally for 1,000 tuning
-    steps and 1,000 retained draws per chain, letting the sampler choose the
-    chain count. `BAYGENT_SMOKE=1` uses two chains with 150 tuning steps and
+    steps and 1,000 retained draws per chain, with four
+    chains. `BAYGENT_SMOKE=1` uses two chains with 150 tuning steps and
     150 retained draws to check execution; inspect its diagnostics before
     drawing any conclusions. The final slider changes predictions only.
     """)
@@ -51,7 +51,7 @@ def _(np, os, pd, result_directory):
     sampling = (
         {"draws": 150, "tune": 150, "chains": 2}
         if smoke
-        else {"draws": 1000, "tune": 1000}
+        else {"draws": 1000, "tune": 1000, "chains": 4}
     )
     output_dir = result_directory("gaussian-regression")
     _rng = np.random.default_rng(RANDOM_SEED)

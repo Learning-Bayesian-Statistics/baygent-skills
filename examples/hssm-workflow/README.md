@@ -92,9 +92,9 @@ Shared helpers assess each scalar margin independently. The scalar artifacts
 omit the joint log-likelihood, so they must not be used for marginal LOO-PIT.
 Passing both fitted-data PPC-PIT checks does not establish joint, conditional,
 or held-out calibration; the choice/conditional-RT checks supply separate domain
-evidence. No diagnostic rating is reimplemented. Two legacy template
-explanations are adjusted for modern draw-order trace plots and the distinction
-between PIT location patterns and coverage direction. The report and notebook
+evidence. No diagnostic rating is reimplemented. Three template
+explanations are adjusted: the trace plot, the data-informed prior check and the
+forest plot. The report and notebook
 translate shared ratings into HSSM-specific next steps; the raw shared output
 is preserved in JSON.
 
