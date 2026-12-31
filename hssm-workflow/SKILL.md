@@ -1,9 +1,12 @@
 ---
 name: hssm-workflow
 description: >
-  Fit and assess choice/reaction-time models with HSSM. Use when the user
-  requests HSSM, a drift-diffusion model, DDM parameter inference, or an
-  HSSM choice/RT predictive check. Guides response coding, RT units,
+  Fit and assess sequential-sampling models of choice and reaction time with
+  HSSM: drift-diffusion (DDM) and related evidence-accumulation models for
+  two-alternative forced-choice (2AFC) tasks. Use when the user asks for HSSM,
+  a drift-diffusion or diffusion decision model, DDM parameters (drift rate,
+  boundary separation, starting point, non-decision time), or a joint
+  choice/RT predictive check. Guides response coding, RT units,
   likelihood selection, parameter support and native HSSM prediction;
   delegates shared diagnostics and reporting to bayesian-workflow.
   The initial implementation covers a flat analytical DDM. Preserve explicit
@@ -42,16 +45,13 @@ prior-scaling instructions to an HSSM object.
 
 ## Initial scope and validation status
 
-This implementation targets released **HSSM 0.5.0** and a **flat analytical
-DDM**, with complete positive RTs in seconds, responses `-1/+1`, and an explicit
-no-lapse assumption. Deterministic contracts, independent numerical density
-checks and one full synthetic notebook/report run passed on HSSM 0.5.0,
-Bambi 0.19.0, PyMC 6.1.0, ArviZ 1.2.0 and NumPy 2.4.6, installed with uv on
-Python 3.12.13/macOS arm64. This validates that scoped runtime workflow;
-agent behavior evaluations, multi-dataset recovery and broader compatibility
-remain untested. Marginal fitted-data predictive checks do not establish joint
-or held-out calibration. Record installed versions for each analysis and do
-not substitute the separate Bambi skill's version set.
+This skill targets **HSSM 0.7** and a **flat analytical DDM**: complete positive
+RTs in seconds, responses `-1/+1`, and an explicit no-lapse assumption. The
+example runs end to end on HSSM 0.7.0, Bambi 0.21.0, PyMC 6.5.1 and ArviZ 1.4.0,
+and its densities match an independent implementation. Parameter recovery across
+datasets hasn't been tested, and marginal predictive checks do not establish
+joint or held-out calibration. Record installed versions for each analysis, and
+don't use the Bambi skill's version set here.
 
 Hierarchical effects, LANs, RLSSMs, alternate SSMs, missing/deadline trials,
 lapse mixtures and regressions are later extensions. HSSM itself supports more

@@ -11,12 +11,13 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from unittest.mock import Mock
 
-import marimo as mo
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
+
+mo = pytest.importorskip("marimo")
 
 REPO = Path(__file__).resolve().parents[2]
 NOTEBOOK = REPO / "examples" / "hssm-workflow" / "analytical_ddm.py"
@@ -107,25 +108,25 @@ def test_domain_quantities_match_hand_calculated_replicates(
     result = _summarizer(notebook, adapter, observed)(
         predictive, "posterior_predictive"
     )
-    # Columns are observed, replicate mean, central 94% endpoints. These
+    # Columns are observed, replicate mean, central 89% endpoints. These
     # constants are calculated from the literal per-replicate values above,
     # without calling the implementation's percentile routine for expected values.
     expected = {
-        (-1, "choice proportion"): [0.5, 0.5625, 0.045, 0.9775],
-        (1, "choice proportion"): [0.5, 0.4375, 0.0225, 0.955],
-        (-1, "RT q=0.1 (s)"): [1.2, 3.4, 1.284, 6.172],
-        (-1, "RT q=0.5 (s)"): [2.0, 5.0, 2.18, 7.82],
-        (-1, "RT q=0.9 (s)"): [2.8, 6.6, 3.076, 9.468],
-        (1, "RT q=0.1 (s)"): [2.2, 35.2 / 3, 2.848, 19.58],
-        (1, "RT q=0.5 (s)"): [3.0, 16.0, 4.02, 24.7],
-        (1, "RT q=0.9 (s)"): [3.8, 60.8 / 3, 4.772, 35.98],
+        (-1, "choice proportion"): [0.5, 0.5625, 0.0825, 0.95875],
+        (1, "choice proportion"): [0.5, 0.4375, 0.04125, 0.9175],
+        (-1, "RT q=0.1 (s)"): [1.2, 3.4, 1.354, 5.982],
+        (-1, "RT q=0.5 (s)"): [2.0, 5.0, 2.33, 7.67],
+        (-1, "RT q=0.9 (s)"): [2.8, 6.6, 3.306, 9.358],
+        (1, "RT q=0.1 (s)"): [2.2, 35.2 / 3, 3.388, 19.23],
+        (1, "RT q=0.5 (s)"): [3.0, 16.0, 4.87, 24.45],
+        (1, "RT q=0.9 (s)"): [3.8, 60.8 / 3, 5.582, 35.13],
     }
     indexed = result.set_index(["choice", "quantity"])
     assert set(indexed.index) == set(expected)
     for key, values in expected.items():
         row = indexed.loc[key]
         np.testing.assert_allclose(
-            row[["observed", "predicted_mean", "lower_94", "upper_94"]].to_numpy(
+            row[["observed", "predicted_mean", "lower_89", "upper_89"]].to_numpy(
                 dtype=float
             ),
             values,
@@ -169,8 +170,8 @@ def test_one_replicate_keeps_literal_quantiles_and_degenerate_interval(
         _tree([[[[1, -1], [3, -1], [2, 1], [4, 1]]]]), "posterior_predictive"
     )
     np.testing.assert_allclose(result.predicted_mean, result.observed)
-    np.testing.assert_allclose(result.lower_94, result.observed)
-    np.testing.assert_allclose(result.upper_94, result.observed)
+    np.testing.assert_allclose(result.lower_89, result.observed)
+    np.testing.assert_allclose(result.upper_89, result.observed)
     assert result.replicates_with_quantity.eq(1).all()
     assert result.total_replicates.eq(1).all()
 
@@ -218,40 +219,36 @@ def _forbidden(name):
     return Mock(side_effect=AssertionError(f"Forbidden execution boundary: {name}"))
 
 
-@pytest.mark.parametrize("dimension", ["chain", "draw"])
-def test_nondefault_sample_labels_fail_before_native_recomputation(
-    notebook, tmp_path, dimension
-):
-    coords = {"chain": [0], "draw": [0]}
-    coords[dimension] = [7]
-    idata = xr.DataTree.from_dict(
-        {"posterior": xr.Dataset({"v": (("chain", "draw"), [[0.2]])}, coords=coords)}
+def test_nondefault_sample_labels_survive_density_recomputation(observed):
+    """A thinned or relabeled posterior keeps its labels and its density values."""
+    hssm = pytest.importorskip("hssm")
+    pm = pytest.importorskip("pymc")
+    model = hssm.HSSM(
+        data=observed[["rt", "response"]],
+        model="ddm",
+        loglik_kind="analytical",
+        choices=[-1, 1],
+        p_outlier=None,
     )
-    original = idata.copy(deep=True)
-    model = SimpleNamespace(
-        sample_posterior_predictive=_forbidden("posterior prediction"),
-        log_likelihood=_forbidden("joint density"),
-    )
-    pm = SimpleNamespace(compute_log_prior=_forbidden("prior density"))
-    with pytest.raises(
-        ValueError, match=f"zero-based consecutive {dimension} coordinates"
-    ):
-        notebook.prepare_posterior_evidence.run(
-            choice_rt_checks=_forbidden("domain checks"),
-            idata=idata,
-            model=model,
-            np=np,
-            output_dir=tmp_path,
-            pd=pd,
-            pm=pm,
-            prior_checks=pd.DataFrame(),
-            t_upper=0.2,
+    draws = {"v": [0.2, 0.9], "a": [1.0, 1.4], "z": [0.4, 0.6], "t": [0.05, 0.1]}
+
+    def densities(labels):
+        posterior = xr.Dataset(
+            {name: (("chain", "draw"), [values]) for name, values in draws.items()},
+            coords={"chain": [labels[0]], "draw": labels[1]},
         )
-    model.sample_posterior_predictive.assert_not_called()
-    model.log_likelihood.assert_not_called()
-    pm.compute_log_prior.assert_not_called()
-    xr.testing.assert_identical(idata, original)
-    assert list(tmp_path.iterdir()) == []
+        tree = xr.DataTree.from_dict({"posterior": posterior})
+        tree = model.log_likelihood(dt=tree, inplace=False)
+        pm.stats.compute_log_prior(tree, model=model.pymc_model, progressbar=False)
+        return tree
+
+    default, relabeled = densities((0, [0, 1])), densities((7, [5, 15]))
+    for group in ("log_likelihood", "log_prior"):
+        for name in default[group].data_vars:
+            values = relabeled[group][name]
+            assert values.draw.values.tolist() == [5, 15]
+            assert values.chain.values.tolist() == [7]
+            np.testing.assert_allclose(values.values, default[group][name].values)
 
 
 @pytest.mark.parametrize("flag", [None, "0", "true"])
@@ -312,7 +309,7 @@ def test_starting_an_opted_in_run_initializes_outputs_before_simulation(
             pd=pd,
             result_directory=start_output,
             run_workflow=SimpleNamespace(value=False),
-            version=lambda name: "0.5.0" if name == "hssm" else "test-fixture",
+            version=lambda name: "0.7.0" if name == "hssm" else "test-fixture",
         )
     assert calls == [("output", "analytical-ddm"), ("simulation", "ddm")]
 
@@ -328,7 +325,7 @@ def test_prior_only_activation_still_blocks_fit(notebook, adapter, observed, tmp
         pd=pd,
         result_directory=lambda slug: tmp_path,
         run_workflow=SimpleNamespace(value=True),
-        version=lambda name: "0.5.0" if name == "hssm" else "test-fixture",
+        version=lambda name: "0.7.0" if name == "hssm" else "test-fixture",
     )
     simulation_boundary.assert_called_once()  # Returns literal rows, never a simulator.
     assert (tmp_path / "data.csv").exists()
@@ -397,7 +394,7 @@ def test_native_quantile_plot_saves_actual_replicate_points(
     notebook, observed, predictive, tmp_path
 ):
     """Exercise notebook kwargs against HSSM's native plot, using literal draws."""
-    import hssm
+    hssm = pytest.importorskip("hssm")
     from matplotlib.collections import PathCollection
 
     data = observed.assign(condition="teaching")
@@ -446,7 +443,7 @@ def test_native_quantile_plot_saves_actual_replicate_points(
     # HSSM's QP defaults already separate choices within each chain/draw.
     # Two absent-choice replicates produce no conditional quantiles. Inserting
     # quantile_by="response" or explicit ax into the notebook's native call
-    # breaks this test under HSSM 0.5 before any of these points can be plotted.
+    # broke this test under HSSM 0.5 before any of these points can be plotted.
     expected = [
         (0.5, 1.2),
         (0.5, 2.0),
@@ -471,3 +468,31 @@ def test_native_quantile_plot_saves_actual_replicate_points(
     assert (tmp_path / "quantile_probability.png").stat().st_size > 0
     model.sample_posterior_predictive.assert_not_called()
     xr.testing.assert_identical(predictive, before)
+
+
+def test_intervals_follow_arviz_defaults():
+    """Intervals follow ArviZ's defaults (89% ETI) in all text and code."""
+    import re
+
+    example = Path(__file__).resolve().parents[2] / "examples" / "hssm-workflow"
+    for name in ("analytical_ddm.py", "hssm_example_support.py", "README.md"):
+        text = (example / name).read_text()
+        assert not re.search(r"\b0\.94\b|94\s?%|_94\b|0\.03, 0\.97|hdi_prob", text), (
+            name
+        )
+    notebook = (example / "analytical_ddm.py").read_text()
+    assert "[0.055, 0.945]" in notebook and "hdi=[0.5, 0.89]" in notebook
+
+
+def test_log_prior_uses_the_current_pymc_namespace():
+    # pm.compute_log_prior warns on PyMC 6 and goes away in 2027; pm.stats is current.
+    example = Path(__file__).resolve().parents[2]
+    for path in (
+        example / "examples/hssm-workflow/analytical_ddm.py",
+        example / "hssm-workflow/references/priors-and-links.md",
+    ):
+        text = path.read_text()
+        assert (
+            "pm.stats.compute_log_prior(" in text
+            and "pm.compute_log_prior(" not in text
+        ), path.name

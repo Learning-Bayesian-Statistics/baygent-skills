@@ -116,8 +116,8 @@ def evidence(checker):
                     "quantity": "choice proportion",
                     "observed": 0.5,
                     "predicted_mean": 0.6,
-                    "lower_94": 0.2,
-                    "upper_94": 0.8,
+                    "lower_89": 0.2,
+                    "upper_89": 0.8,
                     "replicates_with_quantity": 4,
                     "total_replicates": 4,
                 }
@@ -157,8 +157,8 @@ def evidence(checker):
         "summary": pd.DataFrame(
             {
                 "mean": [0.7, 1.2, 0.5, 0.25],
-                "hdi_3%": [0.1, 0.8, 0.3, 0.1],
-                "hdi_97%": [1.3, 1.6, 0.7, 0.3],
+                "eti89_lb": [0.1, 0.8, 0.3, 0.1],
+                "eti89_ub": [1.3, 1.6, 0.7, 0.3],
                 "r_hat": [1.001, 1.007, 1.003, 1.004],
                 "ess_bulk": [830.5, 645.25, 900.0, 780.0],
                 "ess_tail": [750.0, 690.0, 511.5, 799.0],
@@ -169,7 +169,7 @@ def evidence(checker):
         "diagnostics": diagnostics,
         "checks": checks,
         "margins": margins,
-        "versions": {"hssm": "0.5.0", "fixture": "No execution evidence"},
+        "versions": {"hssm": "0.7.0", "fixture": "No execution evidence"},
         "manifest": {
             "limitations": [
                 "Marginal checks do not establish joint or held-out calibration."
@@ -564,3 +564,66 @@ def test_malformed_margin_cannot_receive_a_default_healthy_rating(
     with pytest.raises(ValueError, match="marginal PPC-PIT evidence for rt"):
         reporting._assess_saved_margin(diagnostic_path, cal_path, "rt")
     assert not (tmp_path / "check_report.json").exists()
+
+
+def _executive_choice_text(report):
+    summary = report.split("## Executive Summary\n")[1].split("\n## ")[0]
+    return summary.split("Choice margin:")[1].split("This is a synthetic")[0]
+
+
+def test_flat_ddm_choice_pass_is_not_rated(reporting, evidence):
+    report, _ = reporting.assemble_report(**evidence)
+    choice = _executive_choice_text(report).lower()
+    assert "not informative" in choice
+    assert "excellent" not in choice
+
+
+def test_in_sample_inconclusive_margin_is_reported(reporting, checker, evidence):
+    calibration = {
+        "assessment": {
+            "well_calibrated": False,
+            "mean_coverage_deviation": 0.08,
+            "pit_in_sample": True,
+            "calibration_diagnosis": (
+                "under-confident in-sample PPC-PIT; may reflect double use of the "
+                "data (conservative) — use LOO-PIT"
+            ),
+        }
+    }
+    evidence["margins"]["rt"] = checker.check_diagnostics(
+        evidence["diagnostics"], calibration
+    )
+    assert (
+        evidence["margins"]["rt"]["calibration"]["rating"] == "inconclusive (in-sample)"
+    )
+    report, actions = reporting.assemble_report(**evidence)
+    assert evidence["margins"]["rt"]["summary"]["calibration"] in report
+    assert any("rt marginal" in action and "double use" in action for action in actions)
+
+
+def test_flat_ddm_choice_pass_leads_with_not_informative_in_calibration(
+    reporting, evidence
+):
+    report, _ = reporting.assemble_report(**evidence)
+    calibration = report.split("## Calibration\n")[1].split("\n## ")[0]
+    choice = calibration.split("**Marginal choice (+1):** ")[1].split("\n")[0]
+    assert choice.startswith("Not informative for a flat DDM")
+    assert (
+        "(shared check: " + evidence["margins"]["choice"]["summary"]["calibration"]
+        in choice
+    )
+
+
+def test_template_drift_fails_visibly(reporting, evidence, monkeypatch, tmp_path):
+    # The report swaps several canonical template sentences for DDM-specific ones.
+    # If the template's wording changes, the swap must fail, not silently keep
+    # the generic sentence (a reworded forest-plot sentence once dropped the
+    # DDM guidance on v and z without any error).
+    original = (reporting.BAYESIAN / "references" / "reporting.md").read_text()
+    reworded = original.replace("The forest plot shows", "The forest chart shows", 1)
+    assert reworded != original
+    (tmp_path / "references").mkdir()
+    (tmp_path / "references" / "reporting.md").write_text(reworded)
+    monkeypatch.setattr(reporting, "BAYESIAN", tmp_path)
+    with pytest.raises(ValueError, match="template"):
+        reporting.assemble_report(**evidence)

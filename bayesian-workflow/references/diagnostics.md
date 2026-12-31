@@ -17,19 +17,22 @@ Run this immediately after sampling. If any check fails, do NOT interpret result
 # you just ran this:
 # idata = pm.sample(nuts_sampler="nutpie", random_seed=rng)
 
+import arviz_plots as azp
 import arviz_stats as azs
 
-# 1. One-call diagnostics: R-hat, ESS, divergences, tree depth, E-BFMI
+# 1. One-call diagnostics: R-hat, bulk ESS, divergences, E-BFMI, and tree depth only under
+#    PyMC's stat name (nutpie's is skipped). scripts/diagnose_model.py adds tail ESS and
+#    nutpie/numpyro tree depth.
 # Prints a human-readable summary and returns True if any check failed.
 # Defaults already enforce our thresholds (rhat_max=1.01, ess=100*chains, bfmi>=0.3).
 has_errors = azs.diagnose(idata)
 
 # 2. If you need the detailed breakdown programmatically:
 has_errors, diagnostics = azs.diagnose(idata, return_diagnostics=True, show_diagnostics=False)
-# diagnostics contains: "divergent", "treedepth", "bfmi", "ess", "rhat"
+# diagnostics contains: "divergent", "bfmi", "ess", "rhat" (+ "treedepth" for PyMC NUTS)
 
-# 3. Visual check — pass var_names; ArviZ 1.x caps the subplot count
-az.plot_trace(idata, var_names=["param1", "param2"])
+# 3. Visual check — pass var_names to focus on the parameters
+azp.plot_trace(idata, var_names=["param1", "param2"])
 ```
 
 If `azs.diagnose` is not available (arviz-stats < 1.0.0), fall back to the manual checks below.
@@ -70,7 +73,7 @@ The number of independent-equivalent draws. Two flavors matter:
 
 ## Divergences
 
-Divergent transitions indicate the sampler encountered regions of high curvature it could not navigate. Even a few divergences (starting from 10+) can bias results.
+Divergent transitions indicate the sampler encountered regions of high curvature it could not navigate. Any divergence deserves a look. The harness rates any divergence as at least "fair" and more than 0.5% of post-warmup draws as "poor". A handful (well under 0.5%), scattered rather than clustered in one region and with healthy R-hat/ESS, is often acceptable; divergences clustered in one region bias results even when few.
 
 ```python
 # Count divergences
@@ -80,7 +83,7 @@ n_div = idata.sample_stats["diverging"].sum().item()
 # sometimes, when the model is high dimensional and / or has lots of parameters,
 # this plot becomes impossible and you want to check just some pairs of potentially
 # problematic parameters (e.g population standard deviation in hierarchical models).
-az.plot_pair(idata, var_names=["param1", "param2"], divergences=True)
+azp.plot_pair(idata, var_names=["param1", "param2"], visuals={"divergence": True})
 ```
 
 **Fix divergences in this order**:
@@ -90,7 +93,7 @@ az.plot_pair(idata, var_names=["param1", "param2"], divergences=True)
 
 ```python
 # CENTERED (can cause funnel divergences)
-mu = pm.Normal("mu", mu=0, sigma=sigma_group)
+mu_centered = pm.Normal("mu_centered", mu=0, sigma=sigma_group)
 
 # NON-CENTERED (usually fixes the funnel)
 mu_offset = pm.Normal("mu_offset", mu=0, sigma=1)
@@ -105,7 +108,7 @@ mu = pm.Deterministic("mu", mu_offset * sigma_group)
 When sampling is broken — persistent divergences, R-hat > 1.01, low ESS, or stuck/separated chains — escalate in this order, **re-checking diagnostics after each rung and stopping at the first that fixes it.** Don't jump to a model rewrite when a sampler setting would do, and don't re-run an unchanged model hoping it converges. (For divergences *specifically*, the targeted fixes above are the first thing to try; the ladder is the general path when problems persist or aren't divergence-specific.)
 
 1. **Raise `target_accept` (→ 0.95, then 0.99).** Smaller steps, fewer divergences. *Check:* divergences fall toward zero — a handful remaining with healthy R-hat/ESS is often acceptable.
-2. **Change the initializer: `init="adapt_diag_grad"`.** A gradient-informed mass-matrix start; helps when early adaptation is the failure. *Check:* chains start in-distribution (no long drift in the rank plots).
+2. **Change the initializer: `pm.sample(nuts_sampler="pymc", init="jitter+adapt_diag_grad")`** (nutpie ignores `init`). A gradient-informed mass-matrix start; helps when early adaptation is the failure. *Check:* chains start in-distribution (no long drift in the rank plots).
 3. **Sample longer: more `tune` and `draws`.** If ESS is the *only* failure (good R-hat, no divergences), the chain simply needs more iterations. *Check:* ESS_bulk and ESS_tail clear 100 × n_chains.
 4. **Pathfinder warm-start (init only).** Run `pmx.fit(method="pathfinder")` to find a good starting point / mass matrix, then use it to initialize NUTS — keep NUTS as the actual sampler (Pathfinder on its own is an approximation). *Check:* faster, in-distribution start; divergences/R-hat improved.
 5. **Non-centered reparameterization.** The funnel fix for hierarchical models (see the divergence list above). *Check:* funnel gone in the pairs plot; divergences cleared.
@@ -117,8 +120,8 @@ If you reach rung 7 without resolution, the problem is usually identifiability, 
 ## Trace plots and rank plots
 
 ```python
-# Rank plots (preferred over raw trace plots) — pass var_names; ArviZ 1.x caps subplots
-az.plot_rank(idata, var_names=["param1", "param2"])   # both stacks; ArviZ 0.23 alt: az.plot_trace(idata, kind="rank_vlines")
+# Rank plots (preferred over raw trace plots) — pass var_names
+azp.plot_rank(idata, var_names=["param1", "param2"])
 
 # What to look for:
 # - Rank plots should look uniform (no spikes or gaps)
@@ -132,7 +135,7 @@ az.plot_rank(idata, var_names=["param1", "param2"])   # both stacks; ArviZ 0.23 
 Energy plots detect problems the other diagnostics may miss (e.g., incomplete exploration of the typical set).
 
 ```python
-az.plot_energy(idata)
+azp.plot_energy(idata)
 
 # What to look for:
 # - Marginal energy and energy transition distributions should overlap
@@ -154,7 +157,7 @@ Or inline (this last approach doesn't require `arviz_stats.diagnose()`):
 ```python
 def run_diagnostics(idata):
     """Run all convergence diagnostics. Returns dict of results."""
-    summary = az.summary(idata)
+    summary = azs.summary(idata)
     num_chains = idata.posterior.sizes["chain"]
     results = {
         "rhat_max": float(summary["r_hat"].max()),

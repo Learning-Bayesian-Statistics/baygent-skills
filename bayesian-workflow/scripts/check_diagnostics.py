@@ -22,6 +22,7 @@ The ``psense.json`` (optional) is a JSON dump of ``psense_summary(idata)``.
 
 import argparse
 import json
+import math
 import sys
 
 
@@ -57,26 +58,34 @@ def _rate_convergence(conv: dict) -> tuple[str, list[str]]:
     bfmi = conv.get("bfmi", {})
     td = conv.get("treedepth", {})
 
-    if not rhat.get("ok", True):
+    if rhat.get("ok", True) is None:  # None: unknown, not passed
+        issues.append("R-hat unavailable (needs at least 2 chains)")
+    elif not rhat.get("ok", True):
         issues.extend(rhat.get("problematic_params", []))
     if not ess_b.get("ok", True):
         issues.extend(ess_b.get("problematic_params", []))
     if not ess_t.get("ok", True):
         issues.extend(ess_t.get("problematic_params", []))
-    if not div.get("ok", True):
+    if div.get("ok", True) is None:
+        issues.append("divergences unknown (no diverging sample stat)")
+    elif not div.get("ok", True):
         issues.append(f"divergences={div.get('count', 0)}")
     if not bfmi.get("ok", True):
         issues.append("low E-BFMI")
-    if not td.get("ok", True):
+    if td.get("ok") is False:  # None means the sampler wrote no tree-depth stat
         issues.append("max treedepth saturation")
 
     issues = list(dict.fromkeys(issues))  # dedupe, preserve order
 
-    n_div = div.get("count", 0) if div else 0
-    div_pct = div.get("pct", 0.0) if div else 0.0
+    n_div = (div.get("count") or 0) if div else 0
+    div_pct = (div.get("pct") or 0.0) if div else 0.0
     rhat_max = rhat.get("max") if rhat else None
 
     if n_div > 0 and div_pct > DIVERGENCE_FAIR * 100:
+        rating = "poor"
+    elif n_div > 0 and not bfmi.get("ok", True):
+        # Divergences plus low E-BFMI is the funnel signature: tails can be badly
+        # biased even when R-hat and ESS pass.
         rating = "poor"
     elif rhat_max is not None and rhat_max > 1.05:
         rating = "poor"
@@ -121,10 +130,21 @@ def _rate_calibration(cal: dict) -> tuple[str, str]:
     assessment = cal.get("assessment", {})
     diagnosis = assessment.get("calibration_diagnosis", "")
     well_cal = assessment.get("well_calibrated", False)
-    mean_dev = abs(assessment.get("mean_coverage_deviation", 0.0))
+    mean_dev = max(
+        abs(assessment.get("mean_coverage_deviation", 0.0)),
+        abs(assessment.get("mean_pit_deviation", 0.0)),
+    )
 
     if well_cal:
         return "excellent", diagnosis
+    # In-sample PPC-PIT reuses the data, which pushes PIT values toward 0.5 and
+    # looks like under-confidence even for a correct (e.g. hierarchical) model.
+    # Many high Pareto-k values make LOO-PIT itself unreliable; a failure there
+    # says more about the approximation than about the model.
+    if diagnosis.startswith("inconclusive: LOO-PIT unreliable"):
+        return "inconclusive (LOO unreliable)", diagnosis
+    if assessment.get("pit_in_sample") and diagnosis.startswith("under-confident in-sample"):
+        return "inconclusive (in-sample)", diagnosis
     if mean_dev <= COVERAGE_DEVIATION_FAIR:
         return "fair", diagnosis
     return "poor", diagnosis
@@ -135,22 +155,37 @@ def _rate_psense(ps: dict) -> tuple[str, list[str]]:
     if not ps:
         return "not computed", []
 
+    # pandas to_json() defaults to column orientation ({"prior": {param: cjs}});
+    # turn it into {param: {"prior": cjs, "likelihood": cjs}} before rating.
+    if ps and set(ps) <= {"prior", "likelihood", "diagnosis"} and all(
+        isinstance(v, dict) for v in ps.values()
+    ):
+        params = {name for column in ps.values() for name in column}
+        ps = {
+            name: {column: ps[column].get(name) for column in ps if name in ps[column]}
+            for name in params
+        }
+
     # Expected: dict of {param: {"prior": <cjs>, "likelihood": <cjs>}}
-    flagged: list[str] = []
-    max_prior_cjs = 0.0
-
-    for param, vals in ps.items():
-        if isinstance(vals, dict):
-            prior = float(vals.get("prior", 0.0))
-            max_prior_cjs = max(max_prior_cjs, prior)
-            if prior > PSENSE_FAIR:
-                flagged.append(param)
-
+    # A constant quantity (e.g. a fixed Deterministic) has undefined CJS: null or NaN.
+    prior_cjs = {
+        param: float(vals["prior"])
+        for param, vals in ps.items()
+        if isinstance(vals, dict)
+        and vals.get("prior") is not None
+        and math.isfinite(float(vals["prior"]))
+    }
+    max_prior_cjs = max(prior_cjs.values(), default=0.0)
     if max_prior_cjs <= PSENSE_OK:
-        return "low sensitivity", flagged
-    if max_prior_cjs <= PSENSE_FAIR:
-        return "moderate sensitivity", flagged
-    return "strong sensitivity", flagged
+        return "low sensitivity", []
+    # Flag the parameters above the threshold that set the rating, so a
+    # "moderate" verdict always names who is moderately sensitive.
+    rating, cut = (
+        ("moderate sensitivity", PSENSE_OK)
+        if max_prior_cjs <= PSENSE_FAIR
+        else ("strong sensitivity", PSENSE_FAIR)
+    )
+    return rating, [param for param, cjs in prior_cjs.items() if cjs > cut]
 
 
 def check_diagnostics(
@@ -168,7 +203,8 @@ def check_diagnostics(
     calibration : dict, optional
         Output of ``calibration_check.py``.
     psense : dict, optional
-        Output of ``psense_summary(idata).to_dict()`` or equivalent.
+        Output of ``psense_summary(idata).to_json(orient="index")`` (column
+        orientation is accepted too).
 
     Returns
     -------
@@ -261,15 +297,39 @@ def suggest_next_steps(report: dict) -> list[str]:
     conv = report.get("convergence", {})
     if conv.get("rating") in ("poor", "fair"):
         params = conv.get("problematic_params", [])
-        has_divergences = any("divergence" in str(p).lower() for p in params)
+        has_divergences = any(str(p).startswith("divergences=") for p in params)
         # Non-parameter flags (divergences, E-BFMI, treedepth) are surfaced
         # separately — keep them out of the per-parameter R-hat/ESS message so
         # it never interpolates a flag phrase where a parameter name belongs.
-        _non_param = ("divergence", "e-bfmi", "treedepth", "=")
+        _non_param = ("divergence", "e-bfmi", "treedepth", "=", "r-hat unavailable")
         named_params = [
             p for p in params if not any(tok in str(p).lower() for tok in _non_param)
         ]
+        lowered = [str(p).lower() for p in params]
 
+        if any("r-hat unavailable" in p for p in lowered):
+            steps.append(
+                "R-hat needs at least 2 chains — re-sample with chains=4 (at least 2) "
+                "before judging convergence."
+            )
+        if any("divergences unknown" in p for p in lowered):
+            steps.append(
+                "No divergence information in sample_stats — re-sample with NUTS "
+                "(nutpie or PyMC) and keep sample_stats before trusting the fit."
+            )
+        if any("treedepth" in p for p in lowered):
+            steps.append(
+                "Draws hit the maximum tree depth — trajectories were cut short, so "
+                "sampling is slow and may be biased. Reparameterize (strong posterior "
+                "correlations or very different scales; standardize predictors); "
+                "raise the tree-depth cap only after that."
+            )
+        if any("e-bfmi" in p for p in lowered):
+            steps.append(
+                "Low E-BFMI — the sampler explores the energy distribution poorly, "
+                "typical of funnels and heavy tails. Reparameterize (non-centered "
+                "hierarchical scales) and check scale priors that allow values near zero."
+            )
         if has_divergences:
             steps.append(
                 "Divergences detected — reparameterize the affected component "
@@ -280,12 +340,34 @@ def suggest_next_steps(report: dict) -> list[str]:
             preview = ", ".join(named_params[:3])
             steps.append(
                 f"R-hat or ESS flags on {preview} — run more draws, try "
-                "init=\"adapt_diag_grad\", or warm-start with `pmx.fit(method=\"pathfinder\")`. "
-                "Check for multimodality with az.plot_rank(idata) (runs on both ArviZ stacks)."
+                "nuts_sampler=\"pymc\", init=\"jitter+adapt_diag_grad\" (nutpie ignores init), or warm-start with `pmx.fit(method=\"pathfinder\")`. "
+                "Check for multimodality with azp.plot_rank(idata, var_names=[...])."
             )
 
     # ── Calibration ───────────────────────────────────────────────────
     cal = report.get("calibration", {})
+    if cal.get("rating") == "inconclusive (LOO unreliable)":
+        steps.append(
+            "LOO-PIT is unreliable here (many observations with high Pareto-k), so the "
+            "calibration failure is inconclusive. Recompute it with refit-based LOO "
+            "(`azs.reloo` or K-fold with `azs.loo_kfold`) before changing the model."
+        )
+    if cal.get("rating") in {"fair", "poor"} and cal.get("diagnosis", "").startswith(
+        "location bias"
+    ):
+        steps.append(
+            "Calibration shows a location bias: predictions are systematically off-center. "
+            "Check for a missing predictor or group effect, the intercept/offset, and the "
+            "link function before changing the likelihood's spread."
+        )
+    if cal.get("rating") == "inconclusive (in-sample)":
+        steps.append(
+            "In-sample PPC-PIT flagged under-confidence, which can come from using "
+            "the data twice (common in hierarchical models with few observations "
+            "per group). Compute the pointwise log-likelihood with "
+            "`pm.compute_log_likelihood(idata, model=model)` and re-run "
+            "calibration_check.py, which then uses LOO-PIT."
+        )
     if cal.get("rating") == "poor":
         diag = cal.get("diagnosis", "")
         if "over-confident" in diag:
@@ -323,9 +405,11 @@ def suggest_next_steps(report: dict) -> list[str]:
         if n_high:
             steps.append(
                 "LOO Pareto-k > 0.7 for some observations — these points are highly "
-                "influential. Inspect them (often outliers or high-leverage), consider "
-                "a more robust likelihood (StudentT), or refit excluding them to test "
-                "sensitivity. Use az.loo(idata, pointwise=True) and az.plot_khat(loo)."
+                "influential. Inspect them with azs.loo(idata, pointwise=True) and "
+                "azp.plot_khat(loo). If they are outliers, consider a more robust "
+                "likelihood (StudentT). If they are influential by design (e.g. the "
+                "only observation of a group, where leaving it out means predicting a "
+                "new group), get exact values with azs.reloo or use azs.loo_kfold."
             )
         if n_nonfinite:
             steps.append(
@@ -337,7 +421,7 @@ def suggest_next_steps(report: dict) -> list[str]:
         if not n_high and not n_nonfinite:
             steps.append(
                 "LOO flags a problem — inspect the pointwise Pareto-k with "
-                "az.loo(idata, pointwise=True) and az.plot_khat(loo)."
+                "azs.loo(idata, pointwise=True) and azp.plot_khat(loo)."
             )
     elif loo_rating == "fair":
         steps.append(

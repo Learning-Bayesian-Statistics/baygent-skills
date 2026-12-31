@@ -101,6 +101,6 @@ and predicting a previously unseen group are different targets; none is an
 automatic substitute for that request. See
 [interpretation-and-reporting.md](interpretation-and-reporting.md).
 
-Source: Bambi 0.21.0
-[model construction and category conversion](https://github.com/bambinos/bambi/blob/3f795e07c8ec87d26f48e476b98e5579e0eb1a42/bambi/models.py)
-and [term encoding](https://github.com/bambinos/bambi/blob/3f795e07c8ec87d26f48e476b98e5579e0eb1a42/bambi/terms/common.py).
+Source: Bambi 0.22.0
+[model construction and category conversion](https://github.com/bambinos/bambi/blob/0.22.0/bambi/models.py)
+and [term encoding](https://github.com/bambinos/bambi/blob/0.22.0/bambi/terms/common.py).

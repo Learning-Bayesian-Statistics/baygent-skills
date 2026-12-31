@@ -69,9 +69,10 @@ answers the predictive-probability question; their median is not that mean.
 
 ## Native interpretation results
 
-In Bambi 0.21, `predictions` and `comparisons` return a `Result` named tuple with
-`.summary` (a DataFrame) and `.draws` (associated DataTree draws). Set interval
-width explicitly: ArviZ's default need not be a 94% HDI.
+In Bambi 0.21 and 0.22, `predictions` and `comparisons` return a `Result` named tuple with
+`.summary` (a DataFrame) and `.draws` (associated DataTree draws). Intervals
+default to an 89% HDI (`prob` comes from ArviZ's `stats.ci_prob`, `use_hdi=True`);
+report the probability and kind with every interval.
 
 ```python
 prediction = bmb.interpret.predictions(
@@ -84,14 +85,12 @@ prediction = bmb.interpret.predictions(
         "region": [observed_region],
     },
     target="mean",
-    prob=0.94,
-    use_hdi=True,
 )
 prediction.summary.to_csv(results_dir / "predictions.csv", index=False)
 ```
 
 For Bernoulli, `target="mean"` selects `p`; for Gaussian it selects `mu`.
-Report the summary's posterior mean and HDI with the full conditioning target.
+Report the summary's posterior mean and 89% HDI with the full conditioning target.
 For a fitted Gaussian `y ~ x + z` model, a native outcome-scale comparison
 between `x=0` and `x=1` at `z=0` is:
 
@@ -103,8 +102,6 @@ contrast = bmb.interpret.comparisons(
     conditional={"z": [0.0]},
     comparison="diff",
     target="mean",
-    prob=0.94,
-    use_hdi=True,
 )
 print(contrast.summary)
 ```
@@ -116,19 +113,19 @@ complement these substantive answers. Without `conditional`, comparisons use
 the training rows with substituted contrast values; repeated rows are not
 additional independent evidence. A nonempty grid makes the target explicit.
 
-Population-average intervals need separate care. This release's `average_by`
-aggregates row summaries: averaging interval endpoints is not generally the
-HDI of a posterior average. Define weights and average predictions within each
-posterior draw before computing an interval for that estimand. Such averaging
-and unseen-group workflows are outside this initial known-group example.
+Population-average intervals need separate care: average the predictions within
+each posterior draw, then compute the interval. `average_by` does this from Bambi
+0.22; in 0.21 it averages the rows' interval endpoints, which gives a wrong
+interval. Define the averaging weights explicitly. Averages over groups and
+unseen-group predictions are outside this initial workflow.
 
 ## Shared diagnostics and calibration
 
 Resolve `BAYESIAN_SKILL_DIR` as described in [../SKILL.md](../SKILL.md).
 Use its `diagnose_model.py`, `calibration_check.py` and `check_diagnostics.py`
 in that order on the saved original-data artifact. Pass the actual outcome
-name to calibration. Ordinary PPC-PIT is the default; `--loo-pit` requests
-LOO-PIT when the aligned log-likelihood group is available. Consult the installed
+name to calibration. It uses LOO-PIT when
+the artifact has an aligned log likelihood, and PPC-PIT otherwise. Consult the installed
 `references/model-criticism.md` for interpretation.
 
 Before prior sensitivity, verify the complete-density and intercept-coordinate
@@ -180,7 +177,7 @@ state the reason where its evidence belongs and remove the broken image link.
 Keep successful output even when a later stage fails, and label partial runs
 explicitly.
 
-Sources: Bambi 0.21.0
-[prediction and log-density APIs](https://github.com/bambinos/bambi/blob/3f795e07c8ec87d26f48e476b98e5579e0eb1a42/bambi/models.py),
-[interpretation API](https://github.com/bambinos/bambi/blob/3f795e07c8ec87d26f48e476b98e5579e0eb1a42/bambi/interpret/effects.py),
-and [summary aggregation](https://github.com/bambinos/bambi/blob/3f795e07c8ec87d26f48e476b98e5579e0eb1a42/bambi/interpret/utils.py).
+Sources: Bambi 0.22.0
+[prediction and log-density APIs](https://github.com/bambinos/bambi/blob/0.22.0/bambi/models.py),
+[interpretation API](https://github.com/bambinos/bambi/blob/0.22.0/bambi/interpret/effects.py),
+and [summary aggregation](https://github.com/bambinos/bambi/blob/0.22.0/bambi/interpret/utils.py).

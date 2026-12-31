@@ -59,6 +59,11 @@ def _table(frame: pd.DataFrame) -> str:
     return "\n".join("| " + " | ".join(map(cell, row)) + " |" for row in rows)
 
 
+def _interval_prob(lower_column: str) -> float:
+    """Central probability of a Bambi summary interval from its 'lower_5.5%' column name."""
+    return 1 - 2 * float(lower_column.removeprefix("lower_").removesuffix("%")) / 100
+
+
 def _convergence_rows(convergence: dict, summary: pd.DataFrame) -> list[dict]:
     """Display available extrema without changing the shared diagnostic verdicts."""
     extrema = {
@@ -153,9 +158,7 @@ def write_report(
     model.data.to_csv(output_dir / "data.csv", index=False)
     prediction_summary = result.summary.copy()
     prediction_summary.to_csv(output_dir / "predictions.csv", index=False)
-    summary = az.summary(
-        idata, var_names=var_names, ci_prob=0.94, ci_kind="hdi", round_to="none"
-    )
+    summary = az.summary(idata, var_names=var_names, round_to="none")
     summary.to_csv(output_dir / "summary.csv")
     psense = azs.psense_summary(idata, var_names=var_names)
     # Shared checker expects parameter -> {prior, likelihood}, not column -> rows.
@@ -186,13 +189,15 @@ def write_report(
         for index, region in enumerate(labels):
             mask = model.data.region == region
             rates = replicated[..., mask].mean(axis=-1)
-            low, high = np.quantile(rates, [0.03, 0.97])
+            low, high = np.quantile(rates, [0.055, 0.945])
             ax.plot(
                 [index, index],
                 [low, high],
                 color="C0",
                 lw=3,
-                label="94% replicated-proportion interval" if index == 0 else None,
+                label="89% equal-tailed replicated-proportion interval"
+                if index == 0
+                else None,
             )
             ax.plot(index, rates.mean(), "o", color="C0")
             ax.plot(
@@ -229,8 +234,6 @@ def write_report(
         idata,
         var_names=var_names,
         combined=True,
-        ci_probs=[0.5, 0.94],
-        ci_kind="hdi",
         point_estimate="median",
     ).savefig(output_dir / "forest.png")
     azp.plot_psense_dist(
@@ -264,7 +267,8 @@ def write_report(
     )
     # Portable links in the stored JSON; no change to computed calibration values.
     calibration["plots"] = {
-        key: Path(value).name for key, value in calibration["plots"].items()
+        key: Path(value).name if value else None
+        for key, value in calibration["plots"].items()
     }
     _dump(cal_path, calibration)
     checks = _run_helper(
@@ -348,16 +352,21 @@ def write_report(
             0,
             "Smoke-sized run: validates the software path, not substantive posterior adequacy.",
         )
-    limitations.append(
-        "PPC-PIT reuses the fitted observations; it is not evidence of out-of-sample calibration or causal identification."
-    )
+    if calibration.get("pit_method") == "loo_pit":
+        limitations.append(
+            "Calibration uses LOO-PIT, an approximate leave-one-out check; it is not evidence of causal identification."
+        )
+    else:
+        limitations.append(
+            "PPC-PIT reuses the fitted observations; it is not evidence of out-of-sample calibration or causal identification."
+        )
     # These examples have one explicitly defined response-scale target each.
     target = prediction_summary.iloc[0]
     lower = next(name for name in target.index if name.startswith("lower_"))
     upper = next(name for name in target.index if name.startswith("upper_"))
     answer = (
         f"{details['prediction_target']} Posterior mean: {target['estimate']:.3f}; "
-        f"94% HDI [{target[lower]:.3f}, {target[upper]:.3f}]."
+        f"{_interval_prob(lower):.0%} HDI [{target[lower]:.3f}, {target[upper]:.3f}]."
     )
     sections = {
         "Executive Summary": (

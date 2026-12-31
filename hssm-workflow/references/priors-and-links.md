@@ -26,7 +26,9 @@ configuration values in seconds, not defaults that fit every experiment:
 t_lower = 0.0
 t_upper = 0.20
 if not 0 <= t_lower < t_upper < float(data["rt"].min()):
-    raise ValueError("Review the configured t prior: its upper bound must be below min(rt).")
+    raise ValueError(
+        "Review the configured t prior: its upper bound must be below min(rt)."
+    )
 ```
 
 Review units, measurement artifacts and the intended data regime if this fails.
@@ -34,7 +36,7 @@ Do not discard the fastest observations or silently squeeze a prior into a
 data-dependent range. If using an observed-data constraint to define support,
 document that choice and its implications for prior interpretation/sensitivity.
 
-HSSM 0.5.0's analytical DDM returns a finite numerical floor for sufficiently
+HSSM's analytical DDM returns a finite numerical floor for sufficiently
 small or invalid decision times. A finite initial log probability therefore
 does not prove that `t` has physically valid support.
 
@@ -57,15 +59,18 @@ model = hssm.HSSM(
     include=[
         hssm.Param(name="v", prior={"name": "Normal", "mu": 0, "sigma": 1.5}),
         hssm.Param(
-            name="a", prior={"name": "LogNormal", "mu": 0, "sigma": 0.4},
+            name="a",
+            prior={"name": "LogNormal", "mu": 0, "sigma": 0.4},
             bounds=(0.0, np.inf),
         ),
         hssm.Param(
-            name="z", prior={"name": "Beta", "alpha": 2, "beta": 2},
+            name="z",
+            prior={"name": "Beta", "alpha": 2, "beta": 2},
             bounds=(0.0, 1.0),
         ),
         hssm.Param(
-            name="t", prior={"name": "Uniform", "lower": t_lower, "upper": t_upper},
+            name="t",
+            prior={"name": "Uniform", "lower": t_lower, "upper": t_upper},
             bounds=(t_lower, t_upper),
         ),
     ],
@@ -107,7 +112,7 @@ those rules when extending the scope instead of enforcing universal
 non-centering.
 
 HSSM has no public log-prior method in this release. For this **flat model
-only**, the runtime-checked bridge is PyMC's public `compute_log_prior` with
+only**, the runtime-checked bridge is PyMC's public `pm.stats.compute_log_prior` with
 `model.pymc_model`. HSSM preserves the free parameter names `v`, `a`, `z`, `t`
 in the posterior; there are no covariate-centering adjustments or group offsets
 in this specification. Do not copy the Bambi example's centering workaround
@@ -120,10 +125,14 @@ import pymc as pm
 
 free_names = {rv.name for rv in model.pymc_model.free_RVs}
 if not free_names.issubset(set(idata["posterior"].data_vars)):
-    raise ValueError("Saved posterior is missing free variables needed for prior density.")
-pm.compute_log_prior(idata, model=model.pymc_model, progressbar=False)
+    raise ValueError(
+        "Saved posterior is missing free variables needed for prior density."
+    )
+pm.stats.compute_log_prior(idata, model=model.pymc_model, progressbar=False)
 if set(idata["log_prior"].data_vars) != free_names:
-    raise ValueError("Prior density must cover exactly the model's free random variables.")
+    raise ValueError(
+        "Prior density must cover exactly the model's free random variables."
+    )
 ```
 
 Completeness is necessary but does not prove correct density values. For each
@@ -132,14 +141,13 @@ calculations of the **effective** Normal, bounded LogNormal, bounded Beta and
 Uniform priors, including any truncation normalization. Verify support and
 chain/draw alignment. Record the actual HSSM/PyMC/Bambi versions. Until these
 checks have run, leave sensitivity explicitly unassessed. The teaching
-notebook's declared priors passed both model-level support tests and draw-wise
-density comparisons on the recorded release stack; that result does not verify
-different priors or hierarchies. Continue with
+notebook's priors passed both checks; that does not verify different priors or
+hierarchies. Continue with
 the shared sensitivity and reporting handoff in
 [prediction-and-reporting.md](prediction-and-reporting.md) after verification.
 
-Sources: HSSM 0.5.0
-[parameter interface and presets](https://github.com/lnccbrown/HSSM/blob/fefed57d2142637af503b0e92cefe799715c0f46/src/hssm/hssm.py),
-[simple-parameter handling](https://github.com/lnccbrown/HSSM/blob/fefed57d2142637af503b0e92cefe799715c0f46/src/hssm/param/simple_param.py),
-[bounded priors](https://github.com/lnccbrown/HSSM/blob/fefed57d2142637af503b0e92cefe799715c0f46/src/hssm/prior.py),
-and [hierarchical safe-prior policy](https://github.com/lnccbrown/HSSM/blob/fefed57d2142637af503b0e92cefe799715c0f46/src/hssm/param/regression_param.py).
+Sources: HSSM 0.7.0
+[parameter interface and presets](https://github.com/lnccbrown/HSSM/blob/84a8e0b6530b2294e0d09f55518fd777d712ab85/src/hssm/hssm.py),
+[simple-parameter handling](https://github.com/lnccbrown/HSSM/blob/84a8e0b6530b2294e0d09f55518fd777d712ab85/src/hssm/param/simple_param.py),
+[bounded priors](https://github.com/lnccbrown/HSSM/blob/84a8e0b6530b2294e0d09f55518fd777d712ab85/src/hssm/prior.py),
+and [hierarchical safe-prior policy](https://github.com/lnccbrown/HSSM/blob/84a8e0b6530b2294e0d09f55518fd777d712ab85/src/hssm/param/regression_param.py).

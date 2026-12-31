@@ -50,10 +50,9 @@ def _(mo):
     # Analytical DDM — priors, choice/RT evidence and diagnostics
 
     This notebook implements a flat drift-diffusion workflow against the
-    HSSM 0.5.0 baseline. Run it to generate synthetic data, fit the model and
+    HSSM 0.7. Run it to generate synthetic data, fit the model and
     inspect the resulting evidence. Opening the preview does not imply that
-    a fit has run; the repository's validation record states which checks
-    have been completed on its recorded dependency stack.
+    a fit has run.
 
     The teaching question is whether a constant-drift, constant-boundary DDM
     can describe the joint choices and reaction times of a simple two-choice
@@ -92,7 +91,7 @@ def generate_teaching_data(
     # report before simulation can fail. Default preview never reaches here.
     output_dir = result_directory("analytical-ddm")
     RANDOM_SEED = sum(map(ord, "analytical-ddm"))
-    source_baseline = "fefed57d2142637af503b0e92cefe799715c0f46"
+    source_baseline = "84a8e0b6530b2294e0d09f55518fd777d712ab85"
     runtime_versions = {
         name: version(name)
         for name in (
@@ -105,9 +104,9 @@ def generate_teaching_data(
             "marimo",
         )
     }
-    if runtime_versions["hssm"] != "0.5.0":
+    if not runtime_versions["hssm"].startswith("0.7."):
         raise RuntimeError(
-            "This teaching example targets HSSM 0.5.0; review another version explicitly."
+            "This teaching example targets HSSM 0.7; review another version explicitly."
         )
     generating_parameters = {"v": 0.7, "a": 1.2, "z": 0.5, "t": 0.25}
     data = hssm.simulate_data(
@@ -231,7 +230,7 @@ def define_domain_checks(data, np, pd, response_components):
                     f"No observed trials contain choice {choice}; conditional RT checks are unavailable."
                 )
             proportions = (replicate_choices == choice).mean(axis=1)
-            low, high = np.quantile(proportions, [0.03, 0.97])
+            low, high = np.quantile(proportions, [0.055, 0.945])
             rows.append(
                 {
                     "stage": group,
@@ -239,8 +238,8 @@ def define_domain_checks(data, np, pd, response_components):
                     "quantity": "choice proportion",
                     "observed": float((data.response == choice).mean()),
                     "predicted_mean": float(proportions.mean()),
-                    "lower_94": float(low),
-                    "upper_94": float(high),
+                    "lower_89": float(low),
+                    "upper_89": float(high),
                     "replicates_with_quantity": len(proportions),
                     "total_replicates": len(proportions),
                 }
@@ -260,7 +259,7 @@ def define_domain_checks(data, np, pd, response_components):
                     raise ValueError(
                         f"No predictive replicate contains choice {choice}; conditional RT checks are unavailable."
                     )
-                low, high = np.quantile(quantiles, [0.03, 0.97])
+                low, high = np.quantile(quantiles, [0.055, 0.945])
                 rows.append(
                     {
                         "stage": group,
@@ -268,8 +267,8 @@ def define_domain_checks(data, np, pd, response_components):
                         "quantity": f"RT q={q:.1f} (s)",
                         "observed": float(np.quantile(observed_rt, q)),
                         "predicted_mean": float(quantiles.mean()),
-                        "lower_94": float(low),
-                        "upper_94": float(high),
+                        "lower_89": float(low),
+                        "upper_89": float(high),
                         "replicates_with_quantity": len(quantiles),
                         "total_replicates": len(proportions),
                     }
@@ -292,8 +291,8 @@ def prepare_prior_predictions(
     ].iloc[0]
     prior_assessment = (
         f"The observed +1 choice fraction is {_upper_choice.observed:.3f}; "
-        "the central 94% prior-predictive interval for that fraction is "
-        f"[{_upper_choice.lower_94:.3f}, {_upper_choice.upper_94:.3f}]. "
+        "the central 89% prior-predictive interval for that fraction is "
+        f"[{_upper_choice.lower_89:.3f}, {_upper_choice.upper_89:.3f}]. "
         "The table also compares observed RT quantiles separately for each choice. "
         "These are descriptive comparisons, not a calibration test or an automatic "
         "prior-adequacy verdict. The Normal drift, positive LogNormal boundary, "
@@ -314,7 +313,7 @@ def prepare_prior_predictions(
         predictive_group="prior_predictive",
         n_samples=None,
         uncertainty="band",
-        hdi=0.94,
+        hdi=[0.5, 0.89],
         ax=_ax,
         title="Prior predictions: signed RT retains choice",
         xlabel="Signed RT (seconds)",
@@ -345,7 +344,7 @@ def fit_ddm(RANDOM_SEED, mo, model, os, output_dir, prior_review):
         "sampler": "pymc",
         "draws": 1000,
         "tune": 1000,
-        "chains": 2,
+        "chains": 4,
         "cores": 1,
         "random_seed": RANDOM_SEED + 2,
         "target_accept": 0.9,
@@ -364,6 +363,7 @@ def fit_ddm(RANDOM_SEED, mo, model, os, output_dir, prior_review):
 
 @app.cell
 def prepare_posterior_evidence(
+    RANDOM_SEED,
     choice_rt_checks,
     idata,
     model,
@@ -374,20 +374,13 @@ def prepare_posterior_evidence(
     prior_checks,
     t_upper,
 ):
-    # These native release APIs index samples by position or rebuild their
-    # labels. Refuse arbitrary labels before recomputation; scalar adapter
-    # views independently preserve arbitrary valid labels without this limit.
-    for _dim in ("chain", "draw"):
-        _samples = idata["posterior"]
-        if _dim not in _samples.coords or not np.array_equal(
-            _samples[_dim].values, np.arange(_samples.sizes[_dim])
-        ):
-            raise ValueError(
-                "HSSM 0.5.0 / PyMC 6.1 native density recomputation requires "
-                f"zero-based consecutive {_dim} coordinates; the artifact was not relabeled."
-            )
     posterior = model.sample_posterior_predictive(
-        dt=idata, kind="response", draws=None, inplace=False, safe_mode=True
+        dt=idata,
+        kind="response",
+        draws=None,
+        inplace=False,
+        safe_mode=True,
+        random_seed=RANDOM_SEED + 3,
     )
     if posterior is None:
         raise RuntimeError("Expected inplace=False to return predictive draws.")
@@ -410,7 +403,7 @@ def prepare_posterior_evidence(
         raise ValueError(
             "The saved posterior is missing free variables needed for prior density."
         )
-    pm.compute_log_prior(posterior, model=model.pymc_model, progressbar=False)
+    pm.stats.compute_log_prior(posterior, model=model.pymc_model, progressbar=False)
     if _free_names != set(posterior["log_prior"].data_vars):
         raise ValueError(
             "Prior density must cover exactly the flat model's free random variables."
@@ -483,7 +476,7 @@ def plot_posterior_evidence(
         data=data,
         n_samples=None,
         uncertainty="band",
-        hdi=0.94,
+        hdi=[0.5, 0.89],
         ax=_ax,
         title="Posterior predictions: joint choice and RT",
         xlabel="Signed RT (seconds)",
@@ -491,7 +484,6 @@ def plot_posterior_evidence(
     quantile_figure, _qp_ax = plt.subplots(figsize=(8, 4))
     # HSSM already computes quantiles separately by response sign. quantile_by
     # adds other grouping variables; passing "response" duplicates its column.
-    # Use the current axes: HSSM 0.5 forwards an explicit ax twice to seaborn.
     hssm.plotting.plot_quantile_probability(
         model,
         cond="condition",
@@ -571,7 +563,7 @@ def _(
                 "prior_seed": RANDOM_SEED + 1,
                 "posterior_draws_per_chain": "All retained posterior draws (draws=None); preserve complete sample coordinates.",
                 "safe_mode": True,
-                "posterior_random_seed": "HSSM 0.5.0's public posterior predictive API has no random_seed argument; no seeded repeatability claim is made for those draws.",
+                "posterior_random_seed": RANDOM_SEED + 3,
             },
             "interpretation": "Inspect choice proportions and conditional RT quantiles together. Posterior parameters describe this DDM, not causal or model-free cognitive effects.",
             "limitations": "This single synthetic teaching run cannot establish general parameter recovery. Fitted-data marginal RT/choice PPC-PIT does not establish joint, conditional, or held-out calibration. The PyMC log-prior bridge is verified here only for this flat model with default sample coordinates; power sensitivity does not assess changes to the data-informed t support policy.",

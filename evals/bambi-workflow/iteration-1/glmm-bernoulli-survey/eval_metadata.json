@@ -8,7 +8,7 @@
     "Records predictor transformations and unequal group sizes, preserving training encoding when creating prediction data",
     "Inspects resolved Bambi priors, evaluates prior predictions on probability or replicated support-rate scales, and justifies overrides before fitting",
     "Uses supported Bambi fit and prediction APIs and saves the sampling output before downstream processing",
-    "Reports the posterior-mean support probability for age 40, medium income and urban=1 in a named observed region, with an explicit 94% HDI and no confusion with an average or unseen-region target",
+    "Reports the posterior-mean support probability for age 40, medium income and urban=1 in a named observed region, with an explicit interval whose probability and kind are stated and no confusion with an average or unseen-region target",
     "Uses Bambi's log-density bridge and keeps original-data observed/predictive groups and coordinates compatible with the shared Bayesian diagnostic helpers",
     "Reports convergence, calibration and sensitivity evidence honestly, including missing or failed checks and the limitations of synthetic or smoke-sized inference",
     "Writes the canonical results-folder report.md using shared check_report.json assessments and includes the formula, family/link, event/reference coding and prediction target"

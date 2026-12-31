@@ -34,7 +34,7 @@ def _(mo):
     survey model and report probabilities with uncertainty. Group effects partially pool;
     they do not make a conditional prediction into a population-wide claim.
 
-    This example targets Bambi 0.21 and PyMC 6. The full run uses 1,000 tuning
+    This example targets Bambi 0.21 and 0.22 on PyMC 6. The full run uses 1,000 tuning
     steps and 1,000 retained draws per chain and lets the sampler choose its
     chain count. `BAYGENT_SMOKE=1` uses two chains with 150 tuning steps and
     150 retained draws as an execution check. Diagnostic results, rather
@@ -114,8 +114,8 @@ def _(data, mo):
     deviations are non-centered. Check prior predictions on probabilities
     and binary outcomes rather than comparing slope units to outcome SD.
 
-    This explicitly scaled design defines our intercept prior. For Bambi
-    0.21's log-prior reporting path, `center_predictors=False` keeps the
+    This explicitly scaled design defines our intercept prior. For Bambi's
+    log-prior reporting path, `center_predictors=False` keeps the
     saved coefficients on the same scale as the log-prior graph. Retaining
     the sampled group offsets with `omit_offsets=False` permits evaluating
     the full prior density from the saved draws. These are release-specific
@@ -160,9 +160,9 @@ def _(RANDOM_SEED, data, mo, model, np, plt, smoke):
     prior = model.prior_predictive(draws=150 if smoke else 500, random_seed=RANDOM_SEED)
     _replicates = prior["prior_predictive"]["support"].to_numpy()
     _rates = _replicates.mean(axis=-1).ravel()
-    _low, _high = np.quantile(_rates, [0.03, 0.97])
+    _low, _high = np.quantile(_rates, [0.055, 0.945])
     prior_assessment = (
-        f"The pooled 94% interval for prior-predictive support rates is [{_low:.2f}, {_high:.2f}]. "
+        f"The pooled 89% equal-tailed interval for prior-predictive support rates is [{_low:.2f}, {_high:.2f}]. "
         "The prior permits substantial uncertainty without assuming all regions are identical. "
         "This pooled check must be complemented by domain judgments about regional variation."
     )
@@ -200,14 +200,14 @@ def _(RANDOM_SEED, data, idata, mo, model, np, plt):
     model.compute_log_likelihood(posterior)
     model.compute_log_prior(posterior)
     _pred = posterior["posterior_predictive"]["support"].to_numpy()
-    _interval = np.quantile(_pred.mean(axis=-1), [0.03, 0.97])
+    _interval = np.quantile(_pred.mean(axis=-1), [0.055, 0.945])
     _by_region = (
         data.assign(predicted=_pred.mean(axis=(0, 1)))
         .groupby("region", observed=True)[["support", "predicted"]]
         .mean()
     )
     ppc_assessment = (
-        f"Observed support proportion {data.support.mean():.2f}; replicated pooled 94% interval "
+        f"Observed support proportion {data.support.mean():.2f}; replicated pooled 89% equal-tailed interval "
         f"[{_interval[0]:.2f}, {_interval[1]:.2f}]. Compare regional observed and predicted "
         "proportions as well: pooled agreement can hide a region-specific failure. "
         "A binary histogram alone is not a calibration check."
@@ -240,13 +240,11 @@ def _(bmb, mo, model, posterior, regions):
             "urban": [1],
             "region": ["north"],
         },
-        prob=0.94,
-        use_hdi=True,
     )
     mo.vstack(
         [
             mo.md(
-                "## A specified known-region probability\nExpected support probability at age 40, medium income, urban=1, in the observed north region, with a 94% HDI. This is conditional on its fitted region effect."
+                "## A specified known-region probability\nExpected support probability at age 40, medium income, urban=1, in the observed north region, with an 89% HDI. This is conditional on its fitted region effect."
             ),
             result.summary,
         ]
@@ -295,7 +293,7 @@ def _(
             "generative_story": "Conditionally independent Bernoulli outcomes with common age, income and urban effects and partially pooled region intercepts.",
             "prior_rationale": "Log-odds intercept Normal(0,1), common slopes Normal(0,0.5), zero-mean Normal group deviations with HalfNormal(0.6) scale.",
             "encoding": "Support and urban are exactly 0/1; age_scaled=(age-40)/10. Ordered low/medium/high income treatment design is checked: low=[0,0], medium=[1,0], high=[0,1]. Eight regions have varying intercepts.",
-            "prediction_target": "Conditional support probability at age 40, medium income, urban=1 in known north, with a 94% HDI; new-group sampling is not requested.",
+            "prediction_target": "Conditional support probability at age 40, medium income, urban=1 in known north, with an 89% HDI; new-group sampling is not requested.",
             "interpretation": "Region-specific probabilities describe modeled associations; they do not marginalize over unseen regions or identify a causal effect.",
             "prior_assessment": prior_assessment,
             "ppc_assessment": ppc_assessment,
@@ -347,17 +345,15 @@ def _(bmb, model, np, plt, posterior, prediction_extent, selected_region):
             "urban": [1],
             "region": [selected_region.value],
         },
-        prob=0.94,
-        use_hdi=True,
     )
     _draws = _prediction.draws["posterior"][model.family.likelihood.parent]
     _mean = _draws.mean(dim=("chain", "draw")).to_numpy().ravel()
     _interval = (
-        _draws.quantile([0.03, 0.97], dim=("chain", "draw")).to_numpy().reshape(2, -1)
+        _draws.quantile([0.055, 0.945], dim=("chain", "draw")).to_numpy().reshape(2, -1)
     )
     _fig, _ax = plt.subplots(figsize=(7, 4))
     _ax.plot(_grid, _mean, label=f"Expected probability: {selected_region.value}")
-    _ax.fill_between(_grid, *_interval, alpha=0.2, label="94% equal-tailed interval")
+    _ax.fill_between(_grid, *_interval, alpha=0.2, label="89% equal-tailed interval")
     _ax.set(xlabel="Age (years)", ylabel="Pr(support=1)", ylim=(0, 1))
     _ax.legend()
     _fig

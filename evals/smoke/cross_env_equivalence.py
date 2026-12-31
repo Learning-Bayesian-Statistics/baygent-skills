@@ -8,24 +8,27 @@ signature failure of dual-version code is *runs on both, silently disagrees on
 one* (e.g. LOO quietly dropping on PyMC 6 because ``idata.groups()`` is a method
 on InferenceData but a property on DataTree).
 
-This gate closes that gap. It explicitly selects the common ``envelope`` calibration
-method on both stacks, feeds the SAME fixture idata to both envs and asserts
-the SAFETY-CRITICAL verdict — convergence and calibration ratings, the structural
-flags, `loo_computed` (LOO must not silently drop on PyMC 6), and the convergence/
-calibration summary plus the non-LOO next steps — is byte-identical. Raw floats
+This gate closes that gap. It feeds the SAME fixture idata to both envs, runs the
+calibration with its automatic method on both (LOO-PIT, since every fixture has
+a pointwise log-likelihood) and asserts the SAFETY-CRITICAL verdict — convergence
+and calibration ratings, the calibration method, the structural flags,
+`loo_computed` (LOO must not silently drop on PyMC 6), and the convergence/
+calibration summary plus the non-LOO next steps — is byte-identical. Calibration
+p-values must agree to 1e-6 (both stacks share the arviz-stats floor). Raw floats
 (elpd, pareto-k, ...) are matched to a tolerance. The LOO Pareto-k *rating* is
 reported but NOT gated: arviz 0.23 and 1.x use different PSIS tail estimators, so on
 a degenerate fit one stack can mark a point's k non-finite where the other smoothed
 it — a genuine upstream difference, not a bug in this skill (and LOO is untrustworthy
 on a non-converged fit anyway, which the convergence verdict — gated — already flags).
 
-The modern automatic calibration default uses ``pot_c`` when available; the legacy
-fallback uses simultaneous envelopes. Those are different methods, so this gate does
-not promise equal automatic-default ratings. Default-method correctness and agreement
-between plotted evidence and its assessment are tested separately.
+Fixtures: ``healthy`` (clean regression), ``pathological`` (centered eight-schools
+funnel) and ``borderline`` (Normal likelihood on Student-t noise; its calibration
+p-values sit near alpha = 0.01 (where exactly depends on the nutpie version that
+builds the fixture), where a silent cross-stack disagreement would hide).
 
 Modes:
   (orchestrate, default)  python cross_env_equivalence.py [--envs baygent baygent6]
+  (uv / explicit pythons) python cross_env_equivalence.py --interpreters PY5 PY6
   (internal worker)       python cross_env_equivalence.py --build-fixture --idata P
   (internal worker)       python cross_env_equivalence.py --emit-payload  --idata P
 
@@ -50,7 +53,10 @@ SELF = Path(__file__).resolve()
 
 DEFAULT_ENVS = ["baygent", "baygent6"]
 FIXTURE_VAR = "y"
-CALIBRATION_METHOD = "envelope"
+KINDS = ["healthy", "pathological", "borderline"]
+# Both stacks share the arviz-stats floor and the PIT seed, so calibration
+# p-values computed from the same fixture must agree to numerical precision.
+PVALUE_TOL = 1e-6
 # Generous absolute tolerance for raw diagnostic magnitudes. Observed cross-arviz
 # drift on a well-behaved fixture is < 1e-3; a genuine divergence shows up as a
 # different *rating* (compared exactly, below), not a small float wobble.
@@ -123,6 +129,28 @@ def build_fixture(path: Path, kind: str = "healthy") -> None:
             )
             if "log_likelihood" not in _group_names(idata):
                 pm.compute_log_likelihood(idata)
+    elif kind == "borderline":
+        seed = sum(map(ord, "reporting-harness-misfit-fixture"))
+        rng = np.random.default_rng(seed)
+        x = rng.normal(0, 1, 300)
+        y = 1.0 + 2.0 * x + rng.standard_t(4, 300)  # heavy tails, Normal likelihood
+        with pm.Model(coords={"obs": np.arange(300)}):
+            a = pm.Normal("a", 0, 5)
+            b = pm.Normal("b", 0, 5)
+            sigma = pm.HalfNormal("sigma", 5)
+            pm.Normal(FIXTURE_VAR, a + b * x, sigma, observed=y, dims="obs")
+            idata = pm.sample(
+                draws=500,
+                tune=500,
+                chains=4,
+                random_seed=seed,
+                nuts_sampler="nutpie",
+                progressbar=False,
+            )
+            pm.sample_posterior_predictive(
+                idata, extend_inferencedata=True, progressbar=False
+            )
+            pm.compute_log_likelihood(idata)
     else:
         raise ValueError(f"unknown fixture kind: {kind}")
 
@@ -142,9 +170,8 @@ def emit_payload(idata_path: Path) -> dict:
     idata = az.from_netcdf(str(idata_path))
     diag = diagnose_model.generate_report(idata)
     dt = convert_to_datatree(str(idata_path))
-    cal = calibration_check.assess_calibration(
-        dt, FIXTURE_VAR, use_loo=False, method=CALIBRATION_METHOD
-    )
+    pit_method = calibration_check.resolve_pit_method(dt, FIXTURE_VAR, "auto")
+    cal = calibration_check.assess_calibration(dt, FIXTURE_VAR, pit_method)
     calibration = {"variable": FIXTURE_VAR, "assessment": cal}
     checked = check_diagnostics.check_diagnostics(
         diagnostics=diag, calibration=calibration
@@ -164,6 +191,8 @@ def emit_payload(idata_path: Path) -> dict:
         "overall_ok": diag["overall"]["ok"],
         "rating_convergence": checked.get("convergence", {}).get("rating"),
         "rating_calibration": checked.get("calibration", {}).get("rating"),
+        "calibration_pit_method": pit_method,
+        "calibration_uniformity_method": cal["uniformity_method"],
         "calibration_well_calibrated": cal["well_calibrated"],
         "calibration_diagnosis": cal["calibration_diagnosis"],
         "summary_convergence": checked.get("summary", {}).get("convergence"),
@@ -186,8 +215,11 @@ def emit_payload(idata_path: Path) -> dict:
     # INFO — reported, never fails the gate. The LOO Pareto-k qualitative rating is
     # threshold-sensitive: when pareto_k_max sits at the 0.5/0.7 boundary, the two
     # arviz versions can land on either side. Surfaced for transparency, not gated.
+    pvalues = {
+        "pit_p_value": cal["pit_p_value"],
+        "coverage_p_value": cal["coverage_p_value"],
+    }
     info = {
-        "calibration_method": CALIBRATION_METHOD,
         "rating_loo": checked.get("loo", {}).get("rating"),
         "pareto_k_ok": diag["loo"].get("pareto_k", {}).get("ok"),
         "pareto_k_n_bad": diag["loo"].get("pareto_k", {}).get("n_bad"),
@@ -197,20 +229,29 @@ def emit_payload(idata_path: Path) -> dict:
         "pymc": pm.__version__,
         "strict": strict,
         "numeric": numeric,
+        "pvalues": pvalues,
         "info": info,
     }
 
 
 # ──────────────────────────── orchestration ─────────────────────────────────
-def _conda_run(env: str, *args: str) -> subprocess.CompletedProcess:
-    cmd = ["conda", "run", "-n", env, "python", str(SELF), *args]
+def _worker(target: tuple[str, str], *args: str) -> subprocess.CompletedProcess:
+    """Run this file as a worker under a conda env or an explicit interpreter."""
+    kind, value = target
+    if kind == "conda":
+        cmd = ["conda", "run", "-n", value, "python", str(SELF), *args]
+    else:
+        cmd = [value, str(SELF), *args]
     run_env = {**os.environ, "MPLBACKEND": "Agg", "PYTHONWARNINGS": "ignore"}
     return subprocess.run(cmd, capture_output=True, text=True, env=run_env, check=False)
 
 
-def _env_usable(env: str) -> bool:
-    proc = _conda_run(env, "--selfcheck")
-    return proc.returncode == 0
+def _label(target: tuple[str, str]) -> str:
+    return target[1] if target[0] == "conda" else Path(target[1]).parent.parent.name
+
+
+def _usable(target: tuple[str, str]) -> bool:
+    return _worker(target, "--selfcheck").returncode == 0
 
 
 def _last_json(text: str) -> dict:
@@ -260,15 +301,19 @@ def _diff(a: dict, b: dict, env_a: str, env_b: str) -> list[str]:
             fails.append(
                 f"numeric[{k}]: {na.get(k)} ({env_a}) vs {nb.get(k)} ({env_b}) exceeds tolerance"
             )
+    pa, pb = a["pvalues"], b["pvalues"]
+    for k in sorted(set(pa) | set(pb)):
+        if pa.get(k) is None or pb.get(k) is None or abs(pa[k] - pb[k]) > PVALUE_TOL:
+            fails.append(f"pvalues[{k}]: {pa.get(k)} ({env_a}) vs {pb.get(k)} ({env_b})")
     return fails
 
 
-def orchestrate(envs: list[str], require_both: bool) -> int:
+def orchestrate(targets: list[tuple[str, str]], require_both: bool) -> int:
     import tempfile
 
-    usable = [e for e in envs if _env_usable(e)]
+    usable = [t for t in targets if _usable(t)]
     if len(usable) < 2:
-        msg = f"found usable envs {usable}, need >= 2 of {envs}"
+        msg = f"found usable envs {[_label(t) for t in usable]}, need >= 2 of {[_label(t) for t in targets]}"
         if require_both:
             print(f"CROSS-ENV EQUIVALENCE FAILED — {msg}")
             return 1
@@ -278,17 +323,15 @@ def orchestrate(envs: list[str], require_both: bool) -> int:
         )
         return 0
 
-    env_a, env_b = usable[0], usable[1]
-    kinds = ["healthy", "pathological"]
+    target_a, target_b = usable[0], usable[1]
+    env_a, env_b = _label(target_a), _label(target_b)
     all_fails: list[str] = []
 
     with tempfile.TemporaryDirectory() as td:
-        for kind in kinds:
+        for kind in KINDS:
             fixture = Path(td) / f"equiv_{kind}.nc"
             print(f"[{kind}] building shared fixture under '{env_a}' ...")
-            proc = _conda_run(
-                env_a, "--build-fixture", "--kind", kind, "--idata", str(fixture)
-            )
+            proc = _worker(target_a, "--build-fixture", "--kind", kind, "--idata", str(fixture))
             if proc.returncode != 0 or not fixture.exists():
                 print(
                     f"CROSS-ENV EQUIVALENCE FAILED — [{kind}] fixture build errored:\n{proc.stderr[-400:]}"
@@ -296,21 +339,23 @@ def orchestrate(envs: list[str], require_both: bool) -> int:
                 return 1
 
             payloads: dict[str, dict] = {}
-            for env in usable:
-                proc = _conda_run(env, "--emit-payload", "--idata", str(fixture))
+            for target in (target_a, target_b):
+                proc = _worker(target, "--emit-payload", "--idata", str(fixture))
                 if proc.returncode != 0:
                     print(
-                        f"CROSS-ENV EQUIVALENCE FAILED — [{kind}] payload errored in '{env}':\n{proc.stderr[-400:]}"
+                        f"CROSS-ENV EQUIVALENCE FAILED — [{kind}] payload errored in '{_label(target)}':\n{proc.stderr[-400:]}"
                     )
                     return 1
-                payloads[env] = _last_json(proc.stdout)
+                payloads[_label(target)] = _last_json(proc.stdout)
 
             pa, pb = payloads[env_a], payloads[env_b]
             print(
                 f"  [{kind}] {env_a} pymc{pa['pymc']}/az{pa['arviz']} vs "
                 f"{env_b} pymc{pb['pymc']}/az{pb['arviz']} | "
                 f"conv={pa['strict']['rating_convergence']} "
-                f"calib={pa['strict']['rating_calibration']}"
+                f"calib={pa['strict']['rating_calibration']} "
+                f"({pa['strict']['calibration_pit_method']}-PIT, "
+                f"p={pa['pvalues']['pit_p_value']:.3g}/{pa['pvalues']['coverage_p_value']:.3g})"
             )
             if pa["info"] != pb["info"]:
                 print(
@@ -329,9 +374,8 @@ def orchestrate(envs: list[str], require_both: bool) -> int:
         return 1
     print(
         f"CROSS-ENV EQUIVALENCE PASSED — {env_a} and {env_b} agree on the convergence "
-        f"& common-envelope calibration verdict across {len(kinds)} fixtures "
-        f"(healthy + pathological); "
-        f"LOO Pareto-k rating is reported, not gated."
+        f"& automatic-method calibration verdict across {len(KINDS)} fixtures "
+        f"({', '.join(KINDS)}); LOO Pareto-k rating is reported, not gated."
     )
     return 0
 
@@ -342,8 +386,14 @@ def main() -> None:
         "--envs",
         nargs="+",
         default=DEFAULT_ENVS,
-        help="conda envs to compare with common envelope calibration "
-        "(default: baygent baygent6)",
+        help="conda envs to compare (default: baygent baygent6)",
+    )
+    parser.add_argument(
+        "--interpreters",
+        nargs=2,
+        default=None,
+        metavar=("PY_A", "PY_B"),
+        help="compare two explicit Python interpreters (e.g. uv venvs) instead of conda envs",
     )
     parser.add_argument(
         "--require-both",
@@ -372,7 +422,11 @@ def main() -> None:
         )
         return
 
-    sys.exit(orchestrate(args.envs, args.require_both))
+    if args.interpreters:
+        targets = [("python", p) for p in args.interpreters]
+    else:
+        targets = [("conda", e) for e in args.envs]
+    sys.exit(orchestrate(targets, args.require_both))
 
 
 if __name__ == "__main__":

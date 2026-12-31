@@ -62,5 +62,25 @@
   {
     "query": "Plot a histogram and descriptive quantiles of reaction times from this CSV. I do not need a probabilistic model.",
     "should_trigger": false
+  },
+  {
+    "query": "Fit a Bayesian mixed-effects logistic regression with a random intercept for school: passed ~ hours + (1|school). Show the priors you would use and the predicted pass probability at 10 study hours.",
+    "should_trigger": true
+  },
+  {
+    "query": "I have the lme4-style formula reaction ~ days + (days | subject) and want the Bayesian version in Python with sensible priors and posterior predictive checks.",
+    "should_trigger": true
+  },
+  {
+    "query": "Translate my brms model count ~ treatment + offset(log(exposure)) + (1|site) to Python and fit it with a Poisson family, then report the treatment rate ratio.",
+    "should_trigger": true
+  },
+  {
+    "query": "Build a hierarchical model of hospital mortality rates in PyMC, writing out the priors and a non-centered parameterization by hand. No formula interface.",
+    "should_trigger": false
+  },
+  {
+    "query": "Fit a frequentist linear mixed model with lme4 in R and report the p-values for the fixed effects.",
+    "should_trigger": false
   }
 ]

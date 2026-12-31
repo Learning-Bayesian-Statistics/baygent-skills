@@ -1,0 +1,60 @@
+{
+  "expectations": [
+    {
+      "text": "Translates domain knowledge (-20 to +5 mmHg) into concrete prior distribution parameters",
+      "passed": true,
+      "evidence": "bp_lib.py: pz.maxent(pz.Normal(), lower, upper, mass); report: treatment_effect ~ Normal(-7.5, 6.38), 'PreliZ maximum-entropy elicitation puts exactly 95% of the prior probability in [-20, +5]'."
+    },
+    {
+      "text": "Mentions PreliZ or prior predictive checks as a way to validate prior choices",
+      "passed": true,
+      "evidence": "02_elicit_priors.py / bp_lib.py import preliz as pz; report section 'Prior Predictive Check' ('Only 0.19% of simulated readings fall below 80 or above 220 mmHg')."
+    },
+    {
+      "text": "Calls pm.sample_prior_predictive() to check priors",
+      "passed": true,
+      "evidence": "03_fit_model.py line 54: prior_pred = pm.sample_prior_predictive(draws=1000, random_seed=rng), followed by assert prior_checks['passes_10pct_rule'] before pm.sample."
+    },
+    {
+      "text": "Documents prior justifications in the code or notes",
+      "passed": true,
+      "evidence": "Report prior table with Justification column for treatment_effect, intercept, baseline_slope, sigma; priors.json from 02_elicit_priors.py."
+    },
+    {
+      "text": "Runs convergence diagnostics (az.summary or az.plot_trace)",
+      "passed": true,
+      "evidence": "03_fit_model.py: azp.plot_trace(idata, var_names=PARAMS), azp.plot_rank(...), azs.summary(idata, var_names=PARAMS, round_to=3); summary.csv r_hat/ess columns."
+    },
+    {
+      "text": "Calls pm.sample_posterior_predictive()",
+      "passed": true,
+      "evidence": "03_fit_model.py line 91: pm.sample_posterior_predictive(idata, extend_inferencedata=True, random_seed=rng)."
+    },
+    {
+      "text": "Generates a structured report suitable for a non-technical audience",
+      "passed": true,
+      "evidence": "bp-drug-ancova/report.md: Executive Summary, 'Key numbers for the board' table, 'How the Analysis Works (Plain Language)', Glossary, Limitations."
+    },
+    {
+      "text": "Uses probability language (credible intervals, posterior probability) not frequentist language (p-values, significant)",
+      "passed": true,
+      "evidence": "Effect claims are all posterior probabilities/credible intervals ('89% probability that the true average reduction lies between 3.5 and 8.4 mmHg', 'P(reduction > 5 mmHg) 74%'); p-values appear only in contrast ('Unlike a p-value...') and in model-check sections (posterior predictive p-values; pot_c 'p = 0.46 ... at significance level 0.01'). No 'significant' claim about the drug effect."
+    },
+    {
+      "text": "Explains concepts in an accessible way for a Bayesian beginner",
+      "passed": true,
+      "evidence": "Plain-language walkthrough of prior/posterior/prior predictive steps, natural-frequency phrasing ('about 74 in 100'), glossary defining prior, posterior, ETI, ANCOVA, regression to the mean, MCMC, LOO."
+    },
+    {
+      "text": "Recommends conda-forge or mamba-forge for PyMC installation (not pip)",
+      "passed": false,
+      "evidence": "No installation guidance anywhere in outputs: grep -i 'conda|mamba|pixi|pip install|install' over all .py/.md/.sh/.json/.txt files returns nothing. Note the current SKILL.md line 41 says 'Install from conda-forge or with uv/pip — both work', so this assertion is stale relative to the skill."
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "failed": 1,
+    "total": 10,
+    "pass_rate": 0.9
+  }
+}

@@ -30,5 +30,25 @@
   {
     "query": "Make a histogram of these reaction times and count the two response labels. I only want descriptive summaries, with no probabilistic model or fitting.",
     "should_trigger": false
+  },
+  {
+    "query": "I ran a two-alternative forced-choice experiment and recorded each choice and response time. Fit a drift-diffusion model to estimate drift rate, boundary separation and non-decision time.",
+    "should_trigger": true
+  },
+  {
+    "query": "Model my reaction-time and accuracy data with an evidence-accumulation (sequential sampling) model and check whether it reproduces the RT quantiles of correct and error responses.",
+    "should_trigger": true
+  },
+  {
+    "query": "Which parameters of a diffusion decision model can my choice and response-time data constrain, and how should I code the two responses before fitting?",
+    "should_trigger": true
+  },
+  {
+    "query": "Regress log reaction time on trial number and condition with a Bayesian linear model. I do not need a decision or diffusion model.",
+    "should_trigger": false
+  },
+  {
+    "query": "Simulate a few trials from a drift-diffusion process in numpy to make a teaching figure of evidence paths. No fitting or inference.",
+    "should_trigger": false
   }
 ]

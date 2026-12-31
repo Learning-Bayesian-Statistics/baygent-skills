@@ -405,3 +405,11 @@ def test_authorized_ddm_notebook_preserves_joint_and_marginal_evidence(
     for target in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", report):
         assert (directory / target).is_file(), target
     assert "marginal" in report.lower() and "joint" in report.lower()
+
+
+def test_rt_units_label_follows_argument(adapter, paired, tmp_path):
+    manifest = adapter.save_scalar_views(paired, tmp_path, rt_units="milliseconds")
+    assert manifest["component_order"] == ["rt_milliseconds", "response"]
+    assert manifest["views"]["rt"]["quantity"] == "Marginal RT in milliseconds"
+    views = adapter.scalar_ppc_views(paired, rt_units="milliseconds")
+    assert views["rt"].attrs["quantity"] == "Marginal reaction time in milliseconds"

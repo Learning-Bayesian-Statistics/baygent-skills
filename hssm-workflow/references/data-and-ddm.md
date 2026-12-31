@@ -92,7 +92,7 @@ declared response boundaries, not an assumed accuracy label.
 Read [priors-and-links.md](priors-and-links.md) before construction, particularly
 the non-decision-time support constraint.
 
-Sources: HSSM 0.5.0
-[DDM configuration](https://github.com/lnccbrown/HSSM/blob/fefed57d2142637af503b0e92cefe799715c0f46/src/hssm/modelconfig/ddm_config.py),
-[analytical density](https://github.com/lnccbrown/HSSM/blob/fefed57d2142637af503b0e92cefe799715c0f46/src/hssm/likelihoods/analytical.py),
-and [data validation](https://github.com/lnccbrown/HSSM/blob/fefed57d2142637af503b0e92cefe799715c0f46/src/hssm/data_validator.py).
+Sources: HSSM 0.7.0
+[DDM configuration](https://github.com/lnccbrown/HSSM/blob/84a8e0b6530b2294e0d09f55518fd777d712ab85/src/hssm/modelconfig/ddm_config.py),
+[analytical density](https://github.com/lnccbrown/HSSM/blob/84a8e0b6530b2294e0d09f55518fd777d712ab85/src/hssm/likelihoods/analytical.py),
+and [data validation](https://github.com/lnccbrown/HSSM/blob/84a8e0b6530b2294e0d09f55518fd777d712ab85/src/hssm/data_validator.py).

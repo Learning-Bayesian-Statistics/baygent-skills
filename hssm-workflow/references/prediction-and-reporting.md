@@ -63,30 +63,16 @@ that it contains one joint choice/RT log density per original trial, with
 matching coordinates, before using it for LOO. Do not treat RT and response as
 two independent likelihood factors merely because they occupy two columns.
 
-On the tested HSSM 0.5 / PyMC 6.1 stack, native density recomputation requires
-default zero-based consecutive `chain` and `draw` coordinates. HSSM's
-`log_likelihood` treats those labels as positional indices; nondefault labels
-can raise `IndexError`. PyMC's `compute_log_prior` can reset nondefault sample
-labels to `0..N`. Verify the original labels before recomputation and compare
-the density coordinates afterward. Do not silently relabel or align an artifact
-to hide a mismatch. The scalar PPC adapter can preserve arbitrary unique labels;
-this restriction belongs to the release's native density APIs.
-
 ## Posterior predictive evidence
 
 ```python
 predictive = model.sample_posterior_predictive(
-    dt=idata, inplace=False, draws=None
+    dt=idata, inplace=False, draws=None, random_seed=RANDOM_SEED
 )
 assert "posterior_predictive" in predictive.children
 predictive.to_netcdf(results_dir / "inference_data.nc")
 model.plot_predictive(dt=predictive, n_samples=None)
 ```
-
-For HSSM 0.5.0, `sample_posterior_predictive` has **no `random_seed` argument**.
-Do not invent that keyword or claim deterministic PPC reproduction from the
-MCMC seed alone. Preserve the generated artifact and record any supported
-RNG controls actually used. The prior-predictive API does accept a seed.
 
 Check that predictions refer to the original rows and that `rt` and `response`
 are still distinct components of each trial. `inplace=False` preserves the
@@ -111,12 +97,9 @@ condition may be supplied in the plotting data; it is not a modeled covariate.
 Document its meaning and retain the original row alignment. Do not invent a
 condition effect solely to obtain that plot.
 
-HSSM 0.5 already computes these quantiles separately by response sign.
-`quantile_by` adds other groups whose quantiles are averaged; passing
-`quantile_by="response"` duplicates a mandatory column and fails. The same
-release forwards an explicit `ax` twice to seaborn in an unfaceted QP call.
-Create the desired current axes and omit that keyword, then save the returned
-Axes' `.figure`. Native plotting joins condition labels by zero-based observation
+HSSM already computes these quantiles separately by response sign. `quantile_by`
+adds other groups whose quantiles are averaged; passing `quantile_by="response"`
+fails. Native plotting joins condition labels by zero-based observation
 position; verify row alignment before plotting an externally relabeled artifact.
 
 ## Adaptation to shared diagnostics
@@ -133,12 +116,13 @@ dimensions, invalid RT/choice values and mismatched observed/predicted rows.
 python "$BAYESIAN_SKILL_DIR/scripts/diagnose_model.py" \
   --idata "$RESULTS/inference_data.nc" --output "$RESULTS/diagnostics.json"
 python "$HSSM_SKILL_DIR/scripts/prepare_rt_choice.py" \
-  --idata "$RESULTS/inference_data.nc" --output-dir "$RESULTS/calibration"
+  --idata "$RESULTS/inference_data.nc" --output-dir "$RESULTS/calibration" \
+  --rt-units seconds
 
 for quantity in rt choice; do
   python "$BAYESIAN_SKILL_DIR/scripts/calibration_check.py" \
     --idata "$RESULTS/calibration/$quantity/inference_data.nc" \
-    --var-name "$quantity" --save-plots \
+    --var-name "$quantity" --pit ppc --save-plots \
     --plot-dir "$RESULTS/calibration/$quantity" \
     --output "$RESULTS/calibration/$quantity/calibration.json"
   python "$BAYESIAN_SKILL_DIR/scripts/check_diagnostics.py" \
@@ -150,24 +134,26 @@ done
 
 The adapter preserves the original paired artifact. Its two scalar DataTrees
 contain only observed and posterior-predictive groups: `calibration/rt/` holds
-RT in seconds and `calibration/choice/` holds the binary event `response == +1`.
+RT in the units passed with `--rt-units` (recorded, never converted) and `calibration/choice/` holds the binary event `response == +1`.
 `calibration/manifest.json` records this mapping and its limitations. The Python
 interface `scalar_ppc_views(dt)` returns the corresponding `{"rt": ..., "choice":
 ...}` mapping without changing `dt`.
 
 Shared convergence and joint-trial LOO use the original artifact. The scalar
-views intentionally contain **no log likelihood**: never pass `--loo-pit` for
-these views or duplicate a joint likelihood under marginal variable names.
+views intentionally contain **no log likelihood**: pass `--pit ppc` for these views. Never pass `--pit loo` or `--loo-pit`, and never
+duplicate a joint likelihood under marginal variable names to make LOO-PIT run.
 Do not flatten the original component axis into observations.
 
-Interpret each scalar check as **fitted-data marginal PPC-PIT**. Even agreement
+Interpret each scalar check as **fitted-data marginal PPC-PIT**. In-sample PPC-PIT is
+conservative (the data are used twice): an under-confident failure is rated
+`inconclusive (in-sample)`, not misfit. In a flat DDM, `v`, `a` and `z` reproduce
+the observed choice rate by construction, so a *passing* choice check is not
+informative; report it as such rather than as excellent calibration. Even agreement
 of both marginals does not establish joint, conditional or held-out calibration.
 The choice-proportion and response-conditional RT checks remain necessary domain
 evidence. Keep the two shared assessment outputs distinct, with these scope
 limits next to their ratings. Missing groups, invalid schema and failed checks
-must remain visible. Literal-array adapter tests and one complete analytical-DDM
-run verified this handoff on the recorded HSSM 0.5 stack. These software checks
-do not extend the statistical meaning of the marginal assessments.
+must remain visible.
 
 ## Prior sensitivity
 
@@ -225,7 +211,7 @@ missing. Keep failed-run diagnostics alongside successful checkpoints. Suggested
 next steps should follow the actual failed or unassessed checks, with domain
 model revisions stated as hypotheses to investigate.
 
-Sources: HSSM 0.5.0
-[sampling, likelihood and predictive APIs](https://github.com/lnccbrown/HSSM/blob/fefed57d2142637af503b0e92cefe799715c0f46/src/hssm/base.py),
-[predictive plotting](https://github.com/lnccbrown/HSSM/blob/fefed57d2142637af503b0e92cefe799715c0f46/src/hssm/plotting/predictive.py),
-and [quantile-probability plotting](https://github.com/lnccbrown/HSSM/blob/fefed57d2142637af503b0e92cefe799715c0f46/src/hssm/plotting/quantile_probability.py).
+Sources: HSSM 0.7.0
+[sampling, likelihood and predictive APIs](https://github.com/lnccbrown/HSSM/blob/84a8e0b6530b2294e0d09f55518fd777d712ab85/src/hssm/base.py),
+[predictive plotting](https://github.com/lnccbrown/HSSM/blob/84a8e0b6530b2294e0d09f55518fd777d712ab85/src/hssm/plotting/predictive.py),
+and [quantile-probability plotting](https://github.com/lnccbrown/HSSM/blob/84a8e0b6530b2294e0d09f55518fd777d712ab85/src/hssm/plotting/quantile_probability.py).

@@ -44,7 +44,7 @@ def _notebook_expression(target: str):
 
 @pytest.fixture(scope="module")
 def hssm_module():
-    import hssm
+    hssm = pytest.importorskip("hssm")
 
     return hssm
 
@@ -117,7 +117,7 @@ def test_notebook_priors_have_declared_density_and_support(
         {**base, name: value} for name, probes in values.items() for value in probes
     ]
     dt = _fixed_posterior(points)
-    pm.compute_log_prior(dt, model=model.pymc_model, progressbar=False)
+    pm.stats.compute_log_prior(dt, model=model.pymc_model, progressbar=False)
     assert set(dt["log_prior"].data_vars) == set(base)
     distributions = {
         "v": stats.norm(loc=0, scale=1.5),

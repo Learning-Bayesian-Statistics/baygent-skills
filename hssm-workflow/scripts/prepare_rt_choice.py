@@ -1,4 +1,4 @@
-"""Expose scalar marginal PPC views of an HSSM 0.5 flat DDM artifact.
+"""Expose scalar marginal PPC views of an HSSM flat DDM artifact.
 
 The saved RT/choice pair remains authoritative. These views deliberately contain
 no posterior or log_likelihood: a joint trial density is not either marginal
@@ -53,7 +53,9 @@ def response_components(
     return rt.transpose(*order), response.transpose(*order)
 
 
-def scalar_ppc_views(dt: xr.DataTree) -> dict[str, xr.DataTree]:
+def scalar_ppc_views(
+    dt: xr.DataTree, rt_units: str = "seconds"
+) -> dict[str, xr.DataTree]:
     """Return isolated RT and +1-choice marginal views without altering ``dt``."""
     for group in ("observed_data", "posterior_predictive"):
         if group not in dt.children or RESPONSE not in dt[group].data_vars:
@@ -64,8 +66,10 @@ def scalar_ppc_views(dt: xr.DataTree) -> dict[str, xr.DataTree]:
     predicted_rt, predicted_response = response_components(
         dt["posterior_predictive"][RESPONSE], predictive=True
     )
-    # This rejects reordered or missing rows rather than silently aligning or
-    # trimming them. Prediction grids must not masquerade as fitted data.
+    # This rejects reordered or missing trial coordinates rather than silently
+    # aligning or trimming them. It cannot detect a same-length substitute that
+    # reuses the same coordinates (e.g. a prediction grid on the default 0..n-1
+    # index), so keep the fitted-data provenance of the artifact explicit.
     if not observed_rt.get_index(OBSERVATION_DIM).equals(
         predicted_rt.get_index(OBSERVATION_DIM)
     ):
@@ -75,7 +79,7 @@ def scalar_ppc_views(dt: xr.DataTree) -> dict[str, xr.DataTree]:
     observed_choice = (observed_response == 1).astype("int8").rename("choice")
     predicted_choice = (predicted_response == 1).astype("int8").rename("choice")
     quantities = {
-        "rt": (observed_rt, predicted_rt, "Marginal reaction time in seconds"),
+        "rt": (observed_rt, predicted_rt, f"Marginal reaction time in {rt_units}"),
         "choice": (observed_choice, predicted_choice, "Marginal event response == +1"),
     }
     views = {}
@@ -94,9 +98,11 @@ def scalar_ppc_views(dt: xr.DataTree) -> dict[str, xr.DataTree]:
     return views
 
 
-def save_scalar_views(dt: xr.DataTree, output_dir: Path) -> dict:
+def save_scalar_views(
+    dt: xr.DataTree, output_dir: Path, rt_units: str = "seconds"
+) -> dict:
     """Write two portable scalar artifacts and a description of their scope."""
-    views = scalar_ppc_views(dt)
+    views = scalar_ppc_views(dt, rt_units)
     output_dir.mkdir(parents=True, exist_ok=True)
     for name, view in views.items():
         directory = output_dir / name
@@ -104,13 +110,13 @@ def save_scalar_views(dt: xr.DataTree, output_dir: Path) -> dict:
         view.to_netcdf(directory / "inference_data.nc")
     manifest = {
         "source_response": RESPONSE,
-        "component_order": ["rt_seconds", "response"],
+        "component_order": [f"rt_{rt_units}", "response"],
         "choices": [-1, 1],
         "n_observations": dt["observed_data"][RESPONSE].sizes[OBSERVATION_DIM],
         "views": {
             "rt": {
                 "artifact": "rt/inference_data.nc",
-                "quantity": "Marginal RT in seconds",
+                "quantity": f"Marginal RT in {rt_units}",
             },
             "choice": {
                 "artifact": "choice/inference_data.nc",
@@ -132,9 +138,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--idata", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument(
+        "--rt-units",
+        default="seconds",
+        help="Units of the RT values, recorded in the labels (not inferred or converted)",
+    )
     args = parser.parse_args()
     with xr.open_datatree(args.idata) as dt:
-        save_scalar_views(dt, args.output_dir)
+        save_scalar_views(dt, args.output_dir, args.rt_units)
 
 
 if __name__ == "__main__":

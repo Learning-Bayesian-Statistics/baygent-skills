@@ -186,7 +186,7 @@ blog-posts/
 
 # Internal working docs (specs, plans)
 docs/
-# Regenerated Bambi notebook runs (review evidence lives in evals/)
+# Regenerated Bambi notebook runs
 examples/bambi-workflow/results/
-# Regenerated HSSM notebook runs (review evidence lives in evals/)
+# Regenerated HSSM notebook runs
 examples/hssm-workflow/results/

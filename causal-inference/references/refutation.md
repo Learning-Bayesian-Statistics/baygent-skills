@@ -247,6 +247,7 @@ ax.legend()
 The RDD estimate should be robust to reasonable choices of bandwidth. If the estimate changes dramatically as bandwidth varies, the result is sensitive to an arbitrary analyst choice.
 
 ```python
+import arviz_stats as azs
 import causalpy as cp
 
 base_bw = rdd_result.bandwidth  # whatever the default or IK-optimal bandwidth was
@@ -264,21 +265,22 @@ for bw_val in bandwidths:
         ),
         bandwidth=bw_val,
     )
-    summary = r.summary()
-    bw_estimates.append({"bandwidth": bw_val, "estimate": summary["mean"], "hdi_lo": summary["hdi_3%"], "hdi_hi": summary["hdi_97%"]})
+    effect = r.discontinuity_at_threshold.to_dataset(name="effect")
+    summary = azs.summary(effect, round_to="none").iloc[0]
+    bw_estimates.append({"bandwidth": bw_val, "estimate": summary["mean"], "lower": summary["eti89_lb"], "upper": summary["eti89_ub"]})
 
 # Plot bandwidth sensitivity
 import pandas as pd
 bw_df = pd.DataFrame(bw_estimates)
 fig, ax = plt.subplots()
 ax.plot(bw_df["bandwidth"], bw_df["estimate"], marker="o")
-ax.fill_between(bw_df["bandwidth"], bw_df["hdi_lo"], bw_df["hdi_hi"], alpha=0.2)
+ax.fill_between(bw_df["bandwidth"], bw_df["lower"], bw_df["upper"], alpha=0.2)
 ax.axhline(0, color="gray", linestyle="--")
 ax.set_xlabel("Bandwidth")
 ax.set_ylabel("Effect estimate")
 ax.set_title("Bandwidth sensitivity (should be stable)")
 
-# PASS if: estimates are stable and HDIs overlap across bandwidths
+# PASS if: estimates are stable and intervals overlap across bandwidths
 ```
 
 ### Covariate balance at threshold

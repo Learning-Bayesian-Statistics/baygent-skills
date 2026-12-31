@@ -36,7 +36,7 @@ Here `bmb` is `import bambi as bmb`; both DataFrames must contain the named
 columns with validated encoding. The formula reference supplies the survey
 encoding and event checks. For these examples with explicit predictor scales,
 `center_predictors=False` keeps saved intercept draws in the prior coordinates;
-see the [Bambi 0.21 sensitivity limitation](priors-in-bambi.md#prior-sensitivity-after-fitting).
+see the [sensitivity limitation](priors-in-bambi.md#prior-sensitivity-after-fitting).
 
 ## Constant residual scale is legitimate
 
@@ -71,6 +71,6 @@ Bambi questions, state the initial skill's narrower support, and inspect
 current release APIs before extending the implementation. Do not force them
 into Gaussian or single-trial Bernoulli models to fit these examples.
 
-Source: Bambi 0.21.0
-[model API](https://github.com/bambinos/bambi/blob/3f795e07c8ec87d26f48e476b98e5579e0eb1a42/bambi/models.py)
-and [univariate families](https://github.com/bambinos/bambi/blob/3f795e07c8ec87d26f48e476b98e5579e0eb1a42/bambi/families/univariate.py).
+Source: Bambi 0.22.0
+[model API](https://github.com/bambinos/bambi/blob/0.22.0/bambi/models.py)
+and [univariate families](https://github.com/bambinos/bambi/blob/0.22.0/bambi/families/univariate.py).

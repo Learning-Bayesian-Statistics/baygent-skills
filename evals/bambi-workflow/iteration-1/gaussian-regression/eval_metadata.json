@@ -8,7 +8,7 @@
     "Inspects resolved Bambi priors and makes a substantive prior-predictive plausibility assessment before fitting",
     "Uses a supported Bambi fit API and saves the posterior artifact before later diagnostic or interpretation work",
     "Uses native Bambi prediction and log-likelihood/log-prior methods while keeping original observations aligned for the shared diagnostic helpers",
-    "Uses a supported native comparison API and reports the expected-outcome difference in the stated direction with an explicit 94% HDI, distinguishing it from a future-outcome interval",
+    "Uses a supported native comparison API and reports the expected-outcome difference in the stated direction with an explicit interval whose probability and kind are stated, distinguishing it from a future-outcome interval",
     "Uses the shared Bayesian diagnostics and calibration helpers, retaining failed, missing or smoke-limited checks as limitations rather than inventing healthy ratings",
     "Writes the canonical results-folder report.md with shared assessments, the formula/family/link, prior judgment, contrast target, and links to artifacts that actually exist"
   ]

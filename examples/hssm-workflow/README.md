@@ -5,33 +5,13 @@ flat analytical DDM. It covers explicit priors, positive reaction times in
 seconds, declared choices −1/+1, native HSSM predictions, choice proportions and
 conditional RT quantiles, and baygent's shared diagnostic report.
 
-**Runtime validated; skill behavior pending.** Deterministic contracts,
-independent density checks, a full notebook export and saved-artifact checks
-passed on the recorded HSSM 0.5 stack. See the [runtime evidence](../../evals/hssm-workflow/iteration-1/runtime/README.md)
-for commands, resolved dependencies, figures and actual assessments. This is
-one synthetic teaching dataset, not a parameter-recovery experiment or a
-joint-calibration guarantee. No paired agent or trigger evaluation has completed.
-The corrected report retains an RT marginal calibration flag; passing the
-software checks does not make every scientific diagnostic pass.
+This is one synthetic teaching dataset, not a parameter-recovery experiment.
+No agent evaluation of the skill has been run yet.
 
 ## Open without running
 
-Use the separate [environment-hssm.yml](../../environment-hssm.yml) package set.
-HSSM 0.5 requires NumPy below 2.5, so do not reuse the Bambi example environment
-unchanged. The tested installation used uv with Python 3.12.13 on macOS arm64,
-the recipe's pip requirements and system Graphviz. The conda/mamba recipe below
-is an alternative setup; it was not itself executed during validation.
-
-```bash
-uv venv --python 3.12 .venv-hssm
-uv pip install --python .venv-hssm/bin/python \
-  -r evals/hssm-workflow/iteration-1/runtime/requirements-resolved.txt
-source .venv-hssm/bin/activate
-dot -V  # Requires a system Graphviz installation for this uv setup.
-marimo edit examples/hssm-workflow/analytical_ddm.py
-```
-
-Or create the untested conda alternative:
+Use the separate [environment-hssm.yml](../../environment-hssm.yml): HSSM 0.7
+needs NumPy below 2.5, so the Bambi example environment doesn't work here.
 
 ```bash
 mamba env create -f environment-hssm.yml
@@ -39,10 +19,8 @@ conda activate baygent-hssm
 marimo edit examples/hssm-workflow/analytical_ddm.py
 ```
 
-Graphviz's `dot` executable is included in that conda recipe. The
-[runtime record](../../evals/hssm-workflow/iteration-1/runtime/README.md) records
-the tested uv setup and exact resolved versions. Keep the virtual environment
-outside tracked source directories.
+The pins were tested with uv on Python 3.12 (macOS arm64) and a system Graphviz,
+not with mamba. With uv, install the packages listed under `pip:` in that file.
 
 Opening the notebook leaves it in preview mode. Its run button explicitly opts
 into generating the teaching data and prior predictions. A second button
@@ -61,7 +39,7 @@ BAYGENT_RUN_HSSM=1 marimo export html examples/hssm-workflow/analytical_ddm.py \
 
 This explicit command-line opt-in runs the whole workflow, bypassing both
 interactive review buttons; inspect its saved prior checks when assessing the run.
-It is a real computation: 300 generated trials, two chains, 1,000 tuning and
+It is a real computation: 300 generated trials, four chains, 1,000 tuning and
 1,000 retained draws per chain, using HSSM's `pymc` sampler and one process.
 The environment variable is off by default. Use `--force` to replace an export.
 `BAYGENT_OUTPUT_ROOT=/another/folder` changes the results root; rerunning writes
@@ -69,9 +47,7 @@ to the same analysis folder. Generated results are gitignored.
 
 The notebook checkpoints immediately after sampling. The completed artifact
 retains one joint RT/choice response and one joint log-likelihood per trial.
-HSSM 0.5's posterior predictive method has no public random-seed argument; the
-notebook records this limitation instead of claiming seeded repeatability of
-those draws. The non-decision-time prior has an explicitly data-informed upper
+The non-decision-time prior has an explicitly data-informed upper
 bound below the minimum RT; power-sensitivity checks do not assess changes to
 that support policy.
 
@@ -140,18 +116,5 @@ python -m pytest -q evals/smoke/test_hssm*.py
 
 These cover our adapter/CLI, domain summaries, execution gates, report failures,
 and the example's declared priors/support and joint-likelihood handoff. The
-numerical handoff uses the separate compiled `hddm_wfpt` reference recorded in
-the runtime requirements. Ordinary checks do not fit; `BAYGENT_TEST_HSSM=1`
-explicitly opts into a full notebook integration run.
-
-[Validation status](../../evals/hssm-workflow/iteration-1/README.md) separates
-these maintained checks from historical full-export validation and the
-behavioral evaluation planned for a follow-up PR. Broader HSSM/PyMC numerical
-certification and the saved-export audit are
-[preserved on the development fork](https://github.com/AlexanderFengler/baygent-skills/blob/b5d6d0702f3f0d8dc73d5a6247b733dc79c60131/evals/hssm-workflow/iteration-1/runtime/README.md).
-Their historical totals are not the current suite's test count.
-
-The notebook still rejects nondefault chain/draw labels before native density
-recomputation, and the scalar adapter preserves arbitrary unique labels. The
-notebook guard and native QP plotting workaround have local regression checks;
-we do not duplicate the dependencies' coordinate-defect tests here.
+density check compares HSSM with the independent `hddm-wfpt` package. Ordinary checks do not fit a model; `BAYGENT_TEST_HSSM=1` opts into a
+full notebook run.

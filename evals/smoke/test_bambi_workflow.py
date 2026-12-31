@@ -18,11 +18,12 @@ from urllib.parse import unquote, urlparse
 
 import arviz as az
 import arviz_stats as azs
-import bambi as bmb
 import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
+
+bmb = pytest.importorskip("bambi")
 
 REPO = Path(__file__).resolve().parents[2]
 EXAMPLES = REPO / "examples" / "bambi-workflow"
@@ -195,7 +196,7 @@ def test_gaussian_contrast_matches_posterior_coefficient_draws(analyses):
     np.testing.assert_allclose(
         summary["estimate"], float(contrast_draws.mean()), rtol=1e-9
     )
-    interval = az.hdi(contrast_draws, prob=0.94)
+    interval = az.hdi(contrast_draws, prob=0.89)  # Bambi interpret default
     for prefix, bound in (("lower_", "lower"), ("upper_", "upper")):
         columns = [column for column in summary if column.startswith(prefix)]
         assert len(columns) == 1
@@ -252,7 +253,7 @@ def test_known_region_probability_uses_correct_income_and_group_draws(analyses):
     np.testing.assert_allclose(
         row["estimate"], float(expected_probability.mean()), rtol=1e-9
     )
-    interval = az.hdi(expected_probability, prob=0.94)
+    interval = az.hdi(expected_probability, prob=0.89)  # Bambi interpret default
     for prefix, bound in (("lower_", "lower"), ("upper_", "upper")):
         (column,) = [column for column in result.summary if column.startswith(prefix)]
         np.testing.assert_allclose(
@@ -323,7 +324,9 @@ def test_report_preserves_shared_assessments_and_resolves_artifacts(analyses, na
         "predictions.csv",
     ):
         assert (directory / filename).stat().st_size > 0
-    assert _strict_json(directory / "versions.json")["bambi"] == "0.21.0"
+    assert _strict_json(directory / "versions.json")["bambi"].startswith(
+        ("0.21.", "0.22.")
+    )
 
 
 @pytest.mark.parametrize("name", NOTEBOOKS)
@@ -341,3 +344,49 @@ def test_sensitivity_json_maps_parameters_to_actual_values(analyses, name):
         assert {"prior", "likelihood"} <= payload[parameter].keys()
         for component in ("prior", "likelihood"):
             np.testing.assert_allclose(payload[parameter][component], row[component])
+
+
+def _intercept_prior_guard():
+    """Execute the guard exactly as the skill reference prints it."""
+    text = (REPO / "bambi-workflow/references/priors-in-bambi.md").read_text()
+    blocks = re.findall(r"```python\n(.*?)```", text, flags=re.S)
+    guard = [b for b in blocks if b.startswith("# intercept-prior-guard")]
+    assert len(guard) == 1, (
+        "priors-in-bambi.md must print exactly one intercept-prior-guard block"
+    )
+    namespace: dict = {}
+    exec(guard[0], namespace)
+    return namespace["check_intercept_prior_scale"]
+
+
+def _guard_data(center=False):
+    rng = np.random.default_rng(0)
+    x = rng.uniform(20, 80, 60)
+    if center:
+        x = x - x.mean()
+    return pd.DataFrame({"x": x, "y": 10 + 2 * x + rng.normal(0, 1.5, 60)})
+
+
+def test_intercept_prior_guard_rejects_uncentered_informative_prior():
+    check = _intercept_prior_guard()
+    priors = {"Intercept": bmb.Prior("Normal", mu=10, sigma=5)}
+    model = bmb.Model("y ~ x", _guard_data(), priors=priors)
+    with pytest.raises(ValueError, match="centered"):
+        check(model, priors)
+
+
+@pytest.mark.parametrize("case", ["center_off", "precentered", "no_intercept_prior"])
+def test_intercept_prior_guard_accepts_safe_setups(case):
+    check = _intercept_prior_guard()
+    priors = (
+        {}
+        if case == "no_intercept_prior"
+        else {"Intercept": bmb.Prior("Normal", mu=10, sigma=5)}
+    )
+    model = bmb.Model(
+        "y ~ x",
+        _guard_data(center=case == "precentered"),
+        priors=priors,
+        center_predictors=case != "center_off",
+    )
+    check(model, priors)

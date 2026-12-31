@@ -18,7 +18,7 @@ The most important model criticism tool. Simulate data from the fitted model and
 import arviz_plots as azp
 
 with model:
-    idata.extend(pm.sample_posterior_predictive(idata, random_seed=rng))
+    pm.sample_posterior_predictive(idata, extend_inferencedata=True, random_seed=rng)
 
 # Visual check: do simulated datasets resemble the real data?
 # arviz_plots runs on PyMC 5 and 6 (az.plot_ppc was removed from the ArviZ 1.x umbrella)
@@ -30,75 +30,98 @@ azp.plot_ppc_dist(idata)
 - Check shape, spread, and key features (skewness, multimodality, tails)
 - Systematic departures indicate model misspecification
 
-**Targeted PPCs** — Check specific data features the model should capture, using `arviz_plots.plot_ppc_dist`
-to isolate parameters of interest (e.g the posterior standard deviation, to check if model captures the observed variance).
+**Targeted PPCs** — Check specific data features the model should capture with a test statistic, e.g. whether it reproduces the observed spread:
 
-Choose test statistics relevant to your problem: mean, variance, skewness, max, proportion above threshold, autocorrelation (for time series), etc.
+```python
+azp.plot_ppc_tstat(idata, t_stat="std")
+```
+
+Choose test statistics relevant to your problem: mean, variance, skewness, max, proportion above threshold, autocorrelation (for time series), etc. For counts, `azp.plot_ppc_rootogram(idata)` shows observed vs. predicted frequencies; for binary outcomes, `azp.plot_ppc_pava(idata)` gives a calibration curve. `azs.loo_score(idata)` returns the LOO CRPS (or `kind="scrps"`) when you need a proper scoring rule.
+
+For binary outcomes, a passing (randomized) PIT check only says the predicted probabilities are right *on average*; a wrong functional form, such as a missing curve in a predictor, can still pass. Also compare observed and replicated event rates within bins of each key predictor (a grouped PPC), alongside the `plot_ppc_pava` calibration curve.
 
 ## Leave-one-out cross-validation (LOO-CV)
 
 Estimates out-of-sample predictive accuracy using Pareto-smoothed importance sampling (PSIS-LOO). This is the primary tool for model comparison but also useful for single-model criticism.
 
 ```python
-loo = az.loo(idata, pointwise=True)
+import arviz_stats as azs
+
+loo = azs.loo(idata, pointwise=True)
 print(loo)
 ```
 
 **Key outputs**:
-- `elpd_loo`: Expected log pointwise predictive density. Higher (less negative) is better.
-- `p_loo`: Effective number of parameters. If p_loo >> actual parameter count, the model may be misspecified or the priors are too weak.
+- `elpd`: Expected log pointwise predictive density. Higher (less negative) is better.
+- `p`: Effective number of parameters. If p_loo >> actual parameter count, the model may be misspecified or the priors are too weak.
 - `pareto_k`: Per-observation diagnostic. Flags influential or poorly-fit observations.
 
 **Pareto k diagnostic** — Critical for trusting LOO results:
 
+The reliability threshold depends on the number of posterior draws S: `loo.good_k = min(1 - 1/log10(S), 0.7)` (0.67 at 1,000 draws, 0.7 from about 2,200).
+
 | Pareto k | Interpretation | Action |
 |---|---|---|
-| < 0.5 | Reliable | Trust LOO estimate |
-| 0.5–0.7 | Marginally reliable | Investigate flagged observations |
-| > 0.7 | Unreliable for that observation | Use K-fold CV or moment matching |
+| ≤ `good_k` | Reliable | Trust the LOO estimate |
+| `good_k`–1 | Unreliable for that observation | Investigate it; use moment matching, `azs.reloo` or K-fold CV (`azs.loo_kfold`) |
+| > 1 | Very bad: the importance sampling failed | Refit-based LOO (`azs.reloo`, `azs.loo_kfold`) |
 
 ```python
 # Find problematic observations
 pareto_k = loo.pareto_k.values
-bad_obs = np.where(pareto_k > 0.7)[0]
+bad_obs = np.where(pareto_k > loo.good_k)[0]
 print(f"Observations with high Pareto k: {bad_obs}")
 
 # Visualize
-az.plot_khat(loo)
+azp.plot_khat(loo)
 ```
 
 High Pareto k observations are often outliers or observations the model fits poorly. Investigate them — they may reveal model misspecification.
 
 ## Calibration assessment
 
-Predictive calibration concerns probabilities and intervals for observations under the stated evaluation scheme. It is not a frequency guarantee for a fixed parameter's credible interval. Check predictive PIT and coverage when the necessary artifacts are available; record unavailable checks explicitly. Fitted-data marginal PPC-PIT is model criticism and does not establish joint, conditional or held-out calibration.
+Calibration is mandatory for every model, not optional: a calibrated model's X% predictive intervals contain about X% of the observations. Run it for continuous, binary and count data alike.
 
 ### How to run calibration
 
-Use [the shared calibration helper](../scripts/calibration_check.py) for both numerical assessment and plots. It retains ArviZ's PIT/statistics APIs while avoiding affected plotting wrappers that transform coverage twice or rescale the ECDF grid. Other native ArviZ plots, such as `plot_ppc_dist`, remain appropriate.
-
-Set `BAYESIAN_SKILL_DIR` to the installed directory containing this skill's `SKILL.md`, and `RESULTS` to the analysis result directory. Replace `obs` with the observed variable's name:
+Use [the calibration script](../scripts/calibration_check.py). It gives the verdict with ArviZ's `pot_c` uniformity test on the raw PIT and on central coverage, and saves ArviZ's PIT-ECDF plots (`pit_ecdf.png`, `pit_coverage.png`) of exactly the tested values. Set `BAYESIAN_SKILL_DIR` to the directory containing this skill's `SKILL.md` and `RESULTS` to the analysis folder; replace `obs` with the observed variable's name:
 
 ```bash
 python "$BAYESIAN_SKILL_DIR/scripts/calibration_check.py" \
   --idata "$RESULTS/inference_data.nc" --var-name obs \
-  --output "$RESULTS/calibration.json" --save-plots \
-  --plot-dir "$RESULTS" --uniformity-method auto
+  --output "$RESULTS/calibration.json" --save-plots --plot-dir "$RESULTS"
 ```
 
-Keep observation and prediction coordinates aligned and preserve discrete integer/boolean dtypes so binary/count PIT randomization is applied. For binary choices, state the response coding and that the PIT is randomized. Feed the resulting JSON to `scripts/check_diagnostics.py` with the convergence diagnostics, as described in the skill's utility sequence.
+**LOO-PIT is the default** whenever the InferenceData has a pointwise log-likelihood for the observed variable (`pm.compute_log_likelihood(idata, model=model)`, which LOO-CV needs anyway) with the same draws as the posterior predictive. In-sample PPC-PIT (`--pit ppc`, or the fallback) uses the data twice, so it is conservative: PIT values bunch around 0.5, which looks like under-confidence. With a correct hierarchical model and 1–5 observations per group it flagged 97–100% of simulated datasets (45% at 10 per group; n = 500, 4 × 1,000 draws), against ≤ 2.5% for LOO-PIT. The script therefore rates an under-confident in-sample failure `inconclusive (in-sample)`, not misfit.
 
-`auto` selects `pot_c` when the modern ArviZ PIT and uniformity-test APIs are available; otherwise it uses legacy simulated envelopes. Report `pit_method`, `uniformity_method`, `coverage_transform` and the assessment's significance level. For `pot_c`, report the PIT and coverage p-values; the legacy band fields are null because no envelope was computed. For `envelope`, report the envelope results; p-values are null. The default `--ci-prob 0.99` corresponds to a uniformity significance level of 0.01. Do not describe a missing result as a passed check or swap methods merely to obtain a better rating.
+LOO-PIT has its own limit: observations with Pareto-k above `good_k` have unreliable LOO-PIT values, and with many of them (e.g. thousands of groups with one observation each) the test fails on correct models. But outliers raise Pareto-k *and* break calibration, so treating every high-k value as disqualifying would hide real misfit. The script therefore still reports a failure as misfit while at most 0.5·√n observations exceed `good_k` (11 at n = 500), and as `inconclusive (LOO unreliable)` beyond that. That cutoff is an empirical calibration, not a guarantee: in simulated Gaussian and conjugate models it kept misfit claims on correct models at 3% or less, and reported 5% outliers at 10 observations per group in 99.8% of datasets, where an any-high-k rule reported almost none. With one observation per group even a clear misfit reads inconclusive; recompute with refit-based LOO (`azs.reloo`, `azs.loo_kfold`) before acting on it. Pareto-k below `good_k` doesn't guarantee an accurate LOO-PIT value either. A pass always carries the high-k count as a caveat. Check `loo_reliability` in `calibration.json` ([evidence](../../evals/calibration-null-power/README.md)).
 
-For LOO-PIT, add `--loo-pit` and use a separate output JSON/plot directory. Require a matching pointwise likelihood for the same observed variable and prediction unit, and assess PSIS reliability. Do not attach a joint multi-component likelihood to a scalar marginal merely to enable LOO-PIT. ArviZ-stats 1.2.0 can raise `ValueError('No p-values below 0.5 found')` during native LOO-PIT processing. Preserve that error and report LOO-PIT as unavailable; do not silently relabel a PPC-PIT result as LOO-PIT or treat the upstream failure as evidence of poor predictive fit.
+Report `pit_method`, both p-values and the significance level (`--ci-prob 0.99` gives α = 0.01), and feed the JSON to `scripts/check_diagnostics.py`. Keep discrete outcomes as integer or boolean arrays: ties are randomized.
 
-### PIT and coverage interpretation
+For exploration, `azp.plot_ppc_pit` and `azp.plot_loo_pit` are fine on arviz-plots ≥ 1.3.2. Until ArviZ 1.4, their coverage p-value annotation can read p ≈ 0 when a PIT value is exactly 0.5 (arviz-plots#579); the script's verdict is not affected.
 
-The helper prepares one raw PIT dataset for assessment and plotting. Coverage uses `2 * abs(PIT - 0.5)` exactly once. Both figures show the unscaled difference `ΔECDF(u) = F_n(u) - u` on the probability axis, with the horizontal zero line as reference. The coverage x-axis labels nominal central predictive coverage in percent; the y-axis remains the ECDF difference. The displayed p-value or envelope refers to that plotted check.
+Refer to [this guide](https://arviz-devs.github.io/EABM/Chapters/Prior_posterior_predictive_checks.html#coverage) for detailed coverage interpretation — it's a treasure trove for the whole Bayesian workflow.
 
-Positive coverage ΔECDF means empirical central coverage exceeds nominal coverage; negative values mean it falls short. An average can hide departures that cancel, and neither direction identifies a unique cause. Inspect the full PIT and coverage curves together with domain-specific predictive checks. A passed uniformity check means this check did not detect a departure at its stated level, not that calibration or parameter recovery has been established.
+### Coverage calibration
 
-For held-out claims, define the prediction unit and evaluate observations excluded from fitting, or use a valid LOO approximation with its limitations reported. Marginal PIT uniformity alone cannot establish calibration within covariate groups or of a joint response distribution.
+The script names the dominant direction of a failure: **location bias** (predictions systematically too high or too low; a one-sided bulge in the PIT-ECDF), **under-confident** or **over-confident** (coverage too wide or too narrow).
+
+**Interpretation** (ΔECDF of the coverage values):
+- Near zero → empirical coverage ≈ nominal: well-calibrated.
+- Positive → the model is under-confident: the predictions have a wider spread than the data — they are too uncertain.
+- Negative → the model is over-confident: the predictions have a narrower spread than the data — they are too certain.
+
+### PIT-ECDF (probability integral transform)
+
+A sharper check: PIT values of a calibrated model are uniform. Refer to [this section](https://arviz-devs.github.io/EABM/Chapters/Prior_posterior_predictive_checks.html#pit-ecdfs) for how to read it with the new ArviZ.
+
+**Patterns** (histogram shape → ΔECDF shape):
+- U-shaped → above zero, then below: underdispersed predictions (intervals too narrow, over-confident)
+- Inverted-U → below zero, then above: overdispersed predictions (intervals too wide, under-confident)
+- Skewed → a one-sided bulge: systematic bias in location
+- Uniform → stays near zero: well-calibrated
+
+A passed check means this test did not detect a departure at its stated level. Marginal PIT uniformity does not establish calibration within covariate groups or for a joint response; for held-out claims, evaluate observations excluded from fitting.
 
 ## Simulation-based calibration (SBC)
 
@@ -125,7 +148,7 @@ For regression-style models, check residuals for patterns:
 
 ```python
 # Posterior predictive mean
-pp_mean = idata.posterior_predictive["obs"].mean(dim=["chain", "draw"])
+pp_mean = idata.posterior_predictive["y"].mean(dim=["chain", "draw"])
 residuals = y_obs - pp_mean
 
 # Residuals vs. fitted

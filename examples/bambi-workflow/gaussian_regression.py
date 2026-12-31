@@ -35,7 +35,7 @@ def _(mo):
     difference with uncertainty. The shared Bayesian workflow supplies the
     diagnostic verdict; a completed fit is not itself evidence of reliability.
 
-    This example targets Bambi 0.21 and PyMC 6. Run normally for 1,000 tuning
+    This example targets Bambi 0.21 and 0.22 on PyMC 6. Run normally for 1,000 tuning
     steps and 1,000 retained draws per chain, letting the sampler choose the
     chain count. `BAYGENT_SMOKE=1` uses two chains with 150 tuning steps and
     150 retained draws to check execution; inspect its diagnostics before
@@ -79,7 +79,7 @@ def _(data, mo):
     alone. A homoscedastic Gaussian likelihood is deliberate here.
 
     Our explicitly scaled design defines the intercept prior. For the
-    Bambi 0.21 log-prior reporting path, we set `center_predictors=False`
+    Bambi log-prior reporting path, we set `center_predictors=False`
     so the saved intercept and the log-prior graph use the same scale.
     We also retain any offsets with `omit_offsets=False` when fitting,
     allowing the full prior density to be evaluated from the saved draws.
@@ -112,9 +112,9 @@ def _(bmb, data, mo):
 def _(RANDOM_SEED, data, mo, model, np, plt, smoke):
     prior = model.prior_predictive(draws=150 if smoke else 500, random_seed=RANDOM_SEED)
     _draws = prior["prior_predictive"]["y"].to_numpy().ravel()
-    _low, _high = np.quantile(_draws, [0.03, 0.97])
+    _low, _high = np.quantile(_draws, [0.055, 0.945])
     prior_assessment = (
-        f"The pooled 94% prior-predictive interval is [{_low:.2f}, {_high:.2f}]. "
+        f"The pooled 89% equal-tailed prior-predictive interval is [{_low:.2f}, {_high:.2f}]. "
         "This broad range covers the intended measurement scale; tails outside "
         "a plausible domain would require a prior or likelihood revision."
     )
@@ -156,9 +156,9 @@ def _(RANDOM_SEED, data, idata, mo, model, np, plt):
     model.compute_log_likelihood(posterior)
     model.compute_log_prior(posterior)
     _pred = posterior["posterior_predictive"]["y"].to_numpy()
-    _mean_interval = np.quantile(_pred.mean(axis=-1), [0.03, 0.97])
+    _mean_interval = np.quantile(_pred.mean(axis=-1), [0.055, 0.945])
     ppc_assessment = (
-        f"Observed mean {data.y.mean():.2f}; 94% interval for replicated means "
+        f"Observed mean {data.y.mean():.2f}; 89% equal-tailed interval for replicated means "
         f"[{_mean_interval[0]:.2f}, {_mean_interval[1]:.2f}]. "
         "Agreement of the pooled distribution is only one check: inspect residual "
         "shape and changes in spread across exposure before trusting constant variance."
@@ -181,8 +181,6 @@ def _(bmb, mo, model, posterior):
         posterior,
         contrast={"x": [-0.5, 0.5]},
         average_by="all",
-        prob=0.94,
-        use_hdi=True,
     )
     mo.vstack(
         [
@@ -230,7 +228,7 @@ def _(
             "generative_story": "Independent Normal outcomes with a linear exposure mean and common residual scale.",
             "prior_rationale": "Baseline Normal(10,5), slope Normal(0,3), and residual HalfNormal(3) express the measurement scale.",
             "encoding": "Numeric centered exposure; no categorical predictors; rows checked finite.",
-            "prediction_target": "Expected outcome difference: x=+0.5 minus x=-0.5, with a 94% HDI.",
+            "prediction_target": "Expected outcome difference: x=+0.5 minus x=-0.5, with an 89% HDI.",
             "interpretation": "The contrast is a conditional association on the outcome scale, not a causal effect.",
             "prior_assessment": prior_assessment,
             "ppc_assessment": ppc_assessment,
@@ -278,18 +276,16 @@ def _(bmb, data, model, np, plt, posterior, prediction_extent):
         model,
         posterior.copy(deep=True),
         conditional={"x": _grid},
-        prob=0.94,
-        use_hdi=True,
     )
     _draws = _prediction.draws["posterior"][model.family.likelihood.parent]
     _mean = _draws.mean(dim=("chain", "draw")).to_numpy().ravel()
     _interval = (
-        _draws.quantile([0.03, 0.97], dim=("chain", "draw")).to_numpy().reshape(2, -1)
+        _draws.quantile([0.055, 0.945], dim=("chain", "draw")).to_numpy().reshape(2, -1)
     )
     _fig, _ax = plt.subplots(figsize=(7, 4))
     _ax.scatter(data.x, data.y, s=15, alpha=0.45, label="Observed")
     _ax.plot(_grid, _mean, label="Expected outcome")
-    _ax.fill_between(_grid, *_interval, alpha=0.2, label="94% equal-tailed interval")
+    _ax.fill_between(_grid, *_interval, alpha=0.2, label="89% equal-tailed interval")
     _ax.set(xlabel="Standardized exposure x", ylabel="Outcome y")
     _ax.legend()
     _fig

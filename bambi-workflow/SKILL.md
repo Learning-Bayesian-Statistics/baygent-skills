@@ -1,13 +1,17 @@
 ---
 name: bambi-workflow
 description: >
-  Fit and interpret Bayesian regressions with Bambi. Use when the user asks
-  for Bambi, bmb.Model, formula-based GLMs or GLMMs, partial pooling,
-  Bambi prior inspection, or response-scale predictions and contrasts.
+  Fit and interpret Bayesian regression models written as formulas (R, lme4
+  or brms-style syntax) with Bambi. Use when the user asks for Bambi or
+  bmb.Model, or for a formula-based Bayesian GLM or GLMM: mixed-effects or
+  multilevel regression with varying (random) intercepts or slopes such as
+  y ~ x + (1|group), partial pooling, or logistic, Poisson and other GLM
+  families, with prior inspection, response-scale predictions or contrasts.
   Guides formula and outcome encoding, family/link choice, prior predictive
-  checks, and native Bambi interpretation; delegates shared diagnostics
-  and reporting to bayesian-workflow. Preserve explicit requests to use
-  raw PyMC, HSSM sequential-sampling models, or BayesFlow training.
+  checks, and native Bambi interpretation; delegates shared diagnostics and
+  reporting to bayesian-workflow. A hand-built PyMC model graph belongs to
+  bayesian-workflow; preserve explicit requests for raw PyMC, HSSM
+  sequential-sampling models, or BayesFlow training.
 license: MIT
 metadata:
   author: "[Alexander Fengler](https://www.alexanderfengler.com)"
@@ -41,7 +45,7 @@ use the Bambi calls below when the dependency shows raw PyMC equivalents.
 
 This initial skill covers Gaussian regression and Bernoulli regression with
 a varying intercept, including prediction for an observed group. Target
-**Bambi 0.21.0, PyMC 6, ArviZ 1.x, and Python 3.12**. Check installed versions
+**Bambi 0.21 or 0.22, PyMC 6, ArviZ 1.x, and Python 3.12**. Check installed versions
 before adapting examples; modern sampler results are xarray `DataTree` objects.
 The shared Bayesian skill's legacy-stack support does not establish compatibility
 with older Bambi releases.
@@ -111,17 +115,17 @@ A full analysis follows this sequence.
 - **Keep the original-data diagnostic artifact intact.** New-data predictions
   can overwrite likelihood-parameter and predictive arrays. Use `inplace=False`
   for a new grid; run calibration and LOO on aligned original observations.
-- **Verify complete prior densities before sensitivity checks.** In Bambi 0.21,
+- **Verify complete prior densities before sensitivity checks.** In Bambi 0.21 and 0.22,
   `compute_log_prior` skips missing offset RVs and does not undo the intercept
   uncentering performed after a fit with `center_predictors=True`. Use
   `center_predictors=False` for these explicitly scaled models and
   `omit_offsets=False` in `fit`; check every free RV's density. Existing fits
   using other settings need a verified coordinate correction or refit before
   sensitivity can be interpreted. See the prior reference for the limitation.
-- **Use the native interpretation result correctly.** In 0.21, interpretation
+- **Use the native interpretation result correctly.** In 0.21 and 0.22, interpretation
   calls return a `Result` with `.summary` and `.draws`. `comparisons` takes
-  `contrast={...}`; pass `prob=0.94, use_hdi=True` for a 94% HDI instead of
-  relying on the ArviZ default. A mean-response interval is not a predictive
+  `contrast={...}`. Their intervals default to an 89% HDI (`prob` comes from
+  ArviZ's `stats.ci_prob`); state the probability and kind you report. A mean-response interval is not a predictive
   interval for a future outcome.
 - **Keep evidence and assessments together.** Use shared script outputs for
   diagnostic ratings. An error JSON, absent calibration plot, or tiny smoke

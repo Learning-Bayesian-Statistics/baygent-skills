@@ -1,0 +1,181 @@
+{
+  "date": "2026-10-24",
+  "method": "skill-creator run_eval.py; claude -p --model claude-opus-5-5; 3 runs per query; one query at a time (parallel runs see each other's skill copies and score ~1/3); the user's installed plugins and skills were present",
+  "skill_name": "bambi-workflow",
+  "description": "Fit and interpret Bayesian regression models written as formulas (R, lme4 or brms-style syntax) with Bambi. Use when the user asks for Bambi or bmb.Model, or for a formula-based Bayesian GLM or GLMM: mixed-effects or multilevel regression with varying (random) intercepts or slopes such as y ~ x + (1|group), partial pooling, or logistic, Poisson and other GLM families, with prior inspection, response-scale predictions or contrasts. Guides formula and outcome encoding, family/link choice, prior predictive checks, and native Bambi interpretation; delegates shared diagnostics and reporting to bayesian-workflow. A hand-built PyMC model graph belongs to bayesian-workflow; preserve explicit requests for raw PyMC, HSSM sequential-sampling models, or BayesFlow training.",
+  "summary": {
+    "total": 21,
+    "passed": 21,
+    "failed": 0
+  },
+  "results": [
+    {
+      "query": "Use Bambi to fit y ~ x with a Gaussian likelihood. Inspect the priors and compare expected y at x=-0.5 and x=0.5 with uncertainty.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "I want a formula-based Bayesian GLMM for survey support, with age and income predictors and a varying intercept by region. Please use Bambi.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "My bmb.Model has default priors. Help me inspect their resolved scales and judge the prior predictive distribution before fitting.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "My Bambi logistic regression is fitted. Predict the probability for an urban respondent aged 40 with medium income in the observed north region and include an uncertainty interval.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "How do I use bmb.interpret.comparisons to get a response-scale contrast and save the associated report?",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Can you help me write y ~ x + (1|school) as a formula-based Bayesian partial-pooling regression? I would prefer Bambi to manually building the PyMC graph.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "I set my pandas income categories to low, medium, high, but my Bambi coefficient labels look like high is the reference. Check the actual design encoding.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "I need a Bambi count regression with an offset. Tell me which parts of your Bambi workflow cover this and verify the extension's API before proceeding.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Write a custom likelihood and explicit latent-variable graph in raw PyMC. Do not use Bambi or formula-based model construction.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Use HSSM to fit a hierarchical drift-diffusion model to choice and reaction-time data. I need SSM priors, LAN checks and quantile-probability plots.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Train a BayesFlow amortized posterior estimator for a custom simulator and inspect held-out calibration.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "I want to estimate whether a new policy caused an improvement. Help me draw the DAG and choose a difference-in-differences identification strategy before selecting a modeling package.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Use statsmodels MixedLM for a frequentist school-effects model and interpret its confidence intervals.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "My scikit-learn LogisticRegression classifier needs cross-validation and a confusion matrix. Keep the analysis in scikit-learn.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Fit this generalized linear mixed model with brms in R and preserve my existing R workflow.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Plot a histogram and descriptive quantiles of reaction times from this CSV. I do not need a probabilistic model.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Fit a Bayesian mixed-effects logistic regression with a random intercept for school: passed ~ hours + (1|school). Show the priors you would use and the predicted pass probability at 10 study hours.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "I have the lme4-style formula reaction ~ days + (days | subject) and want the Bayesian version in Python with sensible priors and posterior predictive checks.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Translate my brms model count ~ treatment + offset(log(exposure)) + (1|site) to Python and fit it with a Poisson family, then report the treatment rate ratio.",
+      "should_trigger": true,
+      "trigger_rate": 1.0,
+      "triggers": 3,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Build a hierarchical model of hospital mortality rates in PyMC, writing out the priors and a non-centered parameterization by hand. No formula interface.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    },
+    {
+      "query": "Fit a frequentist linear mixed model with lme4 in R and report the p-values for the fixed effects.",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 3,
+      "pass": true
+    }
+  ]
+}

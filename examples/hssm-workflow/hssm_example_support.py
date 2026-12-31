@@ -22,6 +22,12 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
 BAYESIAN = REPO / "bayesian-workflow"
+# In a flat DDM, v, a and z jointly fix P(upper), so the fitted model reproduces the
+# observed choice rate by construction: a passing choice check cannot detect misfit.
+FLAT_DDM_CHOICE_NOTE = (
+    "Not informative for a flat DDM: v, a and z reproduce the observed choice rate "
+    "by construction, so a passing choice check cannot detect misfit."
+)
 sys.path.insert(0, str(REPO / "hssm-workflow" / "scripts"))
 from prepare_rt_choice import save_scalar_views
 
@@ -118,7 +124,13 @@ def _validate_assessments(checks: dict, margins: dict) -> None:
             "strong sensitivity",
             "not computed",
         },
-        "calibration": {"excellent", "fair", "poor", "not computed"},
+        "calibration": {
+            "excellent",
+            "fair",
+            "poor",
+            "not computed",
+            "inconclusive (in-sample)",
+        },
     }
     if set(margins) != {"rt", "choice"}:
         raise ValueError("Both separate RT and choice assessments are required.")
@@ -151,8 +163,8 @@ def _validate_domain_checks(domain_checks: pd.DataFrame) -> None:
         "quantity",
         "observed",
         "predicted_mean",
-        "lower_94",
-        "upper_94",
+        "lower_89",
+        "upper_89",
     }
     if domain_checks.empty or not required.issubset(domain_checks.columns):
         raise ValueError("Missing choice/RT domain evidence.")
@@ -162,7 +174,7 @@ def _validate_domain_checks(domain_checks: pd.DataFrame) -> None:
         if set(group.choice) != {-1, 1}:
             raise ValueError("Choice/RT evidence must retain both response boundaries.")
     if not np.isfinite(
-        domain_checks[["observed", "predicted_mean", "lower_94", "upper_94"]].to_numpy()
+        domain_checks[["observed", "predicted_mean", "lower_89", "upper_89"]].to_numpy()
     ).all():
         raise ValueError("Non-finite choice/RT summaries require investigation.")
 
@@ -210,6 +222,15 @@ def _save_report(report: str, output_dir: Path) -> None:
     temporary.replace(destination)
 
 
+def _swap(template: str, old: str, new: str) -> str:
+    """Replace one canonical template sentence, failing if the template changed."""
+    if old not in template:
+        raise ValueError(
+            f"The canonical report template changed; update the DDM wording for: {old[:60]!r}"
+        )
+    return template.replace(old, new, 1)
+
+
 def _canonical_report(sections: dict[str, tuple[str, str | None]], title: str) -> str:
     """Fill the dependency's canonical template, retaining its explanatory prose.
 
@@ -220,17 +241,20 @@ def _canonical_report(sections: dict[str, tuple[str, str | None]], title: str) -
     source = (BAYESIAN / "references" / "reporting.md").read_text()
     template = source.split("````markdown\n", 1)[1].split("````", 1)[0]
     # Modern ArviZ plot_trace shows draw order, not the template's legacy rank view.
-    template = template.replace(
+    template = _swap(
+        template,
         "Rank-vline trace plots check chain mixing. Well-mixed chains show overlapping rank distributions across chains — the vertical lines (one per chain) sit close to the uniform expectation.",
         "Trace plots show parameter draws in sampling order for each chain. Well-mixed chains explore similar ranges without persistent drift or sticking.",
     )
-    template = template.replace(
+    template = _swap(
+        template,
         "The prior predictive distribution shows the data the model would generate before seeing any observations, using only the priors.",
         "The prior predictive samples come from the specified priors before posterior fitting. Here the upper bound for t is set from the observed minimum RT, so this check uses a data-informed prior and is not independent of the observations.",
     )
-    template = template.replace(
-        "The forest plot shows posterior medians (points) and credible intervals (lines) for the parameters of interest. Wide intervals indicate parameters the data are only weakly informative for; narrow intervals concentrated away from zero indicate strong evidence in a direction.",
-        "The forest plot shows posterior medians (points) and 50% and 94% HDIs (lines). Interval width describes posterior uncertainty on each parameter's own scale; compare priors and posteriors before attributing precision to the data. Interpret drift v relative to 0 and normalized starting point z relative to 0.5. For a and t, excluding zero reflects their positive support and is not itself evidence of a directional effect.",
+    template = _swap(
+        template,
+        "The forest plot shows posterior means (points, ArviZ's default point estimate) and credible intervals (lines) for the parameters of interest. Wide intervals indicate parameters the data are only weakly informative for; narrow intervals concentrated away from zero indicate strong evidence in a direction.",
+        "The forest plot shows posterior medians (points) and 50% and 89% equal-tailed intervals (lines; ArviZ defaults). Interval width describes posterior uncertainty on each parameter's own scale; compare priors and posteriors before attributing precision to the data. Interpret drift v relative to 0 and normalized starting point z relative to 0.5. For a and t, excluding zero reflects their positive support and is not itself evidence of a directional effect.",
     )
     parts = re.split(r"(?m)^## (.+)\n", template)
     output = [f"# {title} — Bayesian Analysis Report\n"]
@@ -288,6 +312,10 @@ def hssm_next_steps(checks: dict, margins: dict) -> list[str]:
             "Prior sensitivity is unavailable; inspect its evidence and verify complete effective DDM prior densities before drawing a robustness conclusion."
         )
     for name, assessment in margins.items():
+        if assessment["calibration"]["rating"] == "inconclusive (in-sample)":
+            next_steps.append(
+                f"The {name} marginal in-sample PPC-PIT failure points toward under-confidence, which can come from double use of the data. The scalar views carry no pointwise log-likelihood, so LOO-PIT is unavailable: treat it as inconclusive and rely on choice proportions and conditional RT quantiles."
+            )
         if assessment["calibration"]["rating"] in {"fair", "poor"}:
             next_steps.append(
                 f"Investigate the {name} marginal PPC-PIT discrepancy alongside choice proportions and conditional RT tails. Revisit RT units, t support, priors and the DDM task assumptions before considering a separately validated model extension."
@@ -351,11 +379,21 @@ def assemble_report(
     if isinstance(limits, str):
         limits = [limits]
     limits = [*limits, *manifest["limitations"]]
+    choice_passed = margins["choice"]["calibration"]["rating"] == "excellent"
+    choice_summary = (
+        FLAT_DDM_CHOICE_NOTE
+        if choice_passed
+        else margins["choice"]["summary"]["calibration"]
+    )
     calibration_text = (
         "**Marginal RT:** "
         + margins["rt"]["summary"]["calibration"]
         + "\n\n**Marginal choice (+1):** "
-        + margins["choice"]["summary"]["calibration"]
+        + (
+            f"{FLAT_DDM_CHOICE_NOTE} (shared check: {margins['choice']['summary']['calibration']})"
+            if choice_passed
+            else margins["choice"]["summary"]["calibration"]
+        )
         + "\n\n![Choice PIT ECDF](calibration/choice/pit_ecdf.png)"
         + "\n\n![Choice coverage](calibration/choice/pit_coverage.png)"
         + "\n\nThese use separate scalar PPC views. Passing both does not establish joint RT/choice, conditional, or held-out calibration."
@@ -371,7 +409,7 @@ def assemble_report(
             + " RT margin: "
             + margins["rt"]["summary"]["calibration"]
             + " Choice margin: "
-            + margins["choice"]["summary"]["calibration"]
+            + choice_summary
             + " This is a synthetic teaching analysis, not a real-data conclusion.",
             None,
         ),
@@ -414,7 +452,7 @@ def assemble_report(
         ),
         "Posterior": (
             details["interpretation"]
-            + " The table reports parameter means and 94% HDIs; these do not identify a unique psychological explanation or a causal effect.",
+            + " The table reports parameter means and 89% equal-tailed intervals; these do not identify a unique psychological explanation or a causal effect.",
             _table(summary.reset_index(names="Parameter")),
         ),
         "Posterior Predictive Check": (
@@ -509,8 +547,6 @@ def write_report(
     summary = az.summary(
         posterior,
         var_names=["v", "a", "z", "t"],
-        ci_prob=0.94,
-        ci_kind="hdi",
         round_to="none",
     )
     summary.to_csv(output_dir / "summary.csv")
@@ -524,8 +560,6 @@ def write_report(
         posterior,
         var_names=["v", "a", "z", "t"],
         combined=True,
-        ci_probs=[0.5, 0.94],
-        ci_kind="hdi",
         point_estimate="median",
     ).savefig(output_dir / "forest.png")
     azp.plot_psense_dist(
@@ -572,6 +606,8 @@ def write_report(
                 str(directory / "inference_data.nc"),
                 "--var-name",
                 name,
+                "--pit",
+                "ppc",
                 "--output",
                 str(cal_path),
                 "--save-plots",
@@ -586,7 +622,8 @@ def write_report(
         ):
             raise ValueError(f"Missing marginal PPC-PIT assessment for {name}.")
         calibration["plots"] = {
-            key: Path(value).name for key, value in calibration["plots"].items()
+            key: Path(value).name if value else None
+            for key, value in calibration["plots"].items()
         }
         _dump(cal_path, calibration)
         margins[name] = _assess_saved_margin(diagnostic_path, cal_path, name)

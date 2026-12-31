@@ -1,0 +1,65 @@
+{
+  "expectations": [
+    {
+      "text": "Recognizes overdispersion and selects NegativeBinomial (not just Poisson) as the likelihood",
+      "passed": true,
+      "evidence": "tickets.py build_model: pm.NegativeBinomial('tickets', mu=mu, alpha=nb_alpha, ...) for kinds negbin/negbin_ext; Poisson kept only as baseline M0. Reported model is negbin_ext (report: 'M2 negbin_ext (reported model)')."
+    },
+    {
+      "text": "Explains WHY NegBinomial is preferred over Poisson (overdispersion / variance > mean)",
+      "passed": true,
+      "evidence": "Report: 'Mean 11.6 tickets/day, variance 88.3: a variance-to-mean ratio of 7.6, against 1 for Poisson'; PPC table shows Poisson var/mean p=0.003 and LOO ΔELPD=-81.1 (dse 21.3) in model_comparison.csv; Poisson calibration fails (p=2e-11)."
+    },
+    {
+      "text": "Uses log-link function for count data",
+      "passed": true,
+      "evidence": "tickets.py: mu = pm.Deterministic('mu', pm.math.exp(eta), dims='day'); report equation 'log mu_t = intercept + dow_effect[dow_t] + ...'."
+    },
+    {
+      "text": "Sets appropriate priors for count model parameters",
+      "passed": true,
+      "evidence": "tickets.py: intercept Normal(log 9, 0.5), dow_effect ZeroSumNormal(0.5), beta_release Normal(0,1), overdispersion Exponential(1) (PC-style toward Poisson), each with justification comments; prior_predictive.json shows only 0.27% of simulated days > 200."
+    },
+    {
+      "text": "Calls pm.sample_prior_predictive() before inference",
+      "passed": true,
+      "evidence": "02_prior_predictive.py line 36: prior = pm.sample_prior_predictive(draws=1000, random_seed=rng); run order puts 02 before 03_fit_models.py (pm.sample)."
+    },
+    {
+      "text": "Calls pm.sample_posterior_predictive() after inference",
+      "passed": true,
+      "evidence": "03_fit_models.py line 46: pm.sample_posterior_predictive(idata, extend_inferencedata=True, random_seed=rng) after pm.sample."
+    },
+    {
+      "text": "Uses az.summary() or az.plot_trace() for convergence diagnostics",
+      "passed": true,
+      "evidence": "04_criticize_and_compare.py: azs.summary(idata, var_names=params) and azp.plot_trace(...) / azp.plot_rank(...) (ArviZ 1.x arviz_stats/arviz_plots namespaces); summary.csv has r_hat, ess_bulk, ess_tail columns; trace.png present."
+    },
+    {
+      "text": "Reports predictor effects with uncertainty intervals whose probability and kind (e.g. 89% ETI) are stated",
+      "passed": true,
+      "evidence": "Report posterior table header '89% ETI'; multiplier table 'posterior mean, 89% ETI', e.g. release 3.10x [2.54, 3.74]; summary.csv columns eti89_lb/eti89_ub match (beta_release 0.932-1.320)."
+    },
+    {
+      "text": "Interprets effects on the natural count scale (not just log scale)",
+      "passed": true,
+      "evidence": "Report: 'Release days see about 3.1x the tickets', 'Baseline (average non-release day) 8.9 [8.3, 9.5] tickets', scenario table of expected tickets per weekday and P(>=40)."
+    },
+    {
+      "text": "Runs calibration checks using ArviZ (plot_ppc_pit or similar)",
+      "passed": true,
+      "evidence": "calibration.json: pit_method 'loo_pit', pot_c p=0.49, produced by skill calibration_check.py (azs.loo_pit + azp.plot_ecdf_pit); pit_ecdf.png and pit_coverage.png exist; 04 script also calls azs.loo_pit."
+    },
+    {
+      "text": "Generates a companion analysis notes file (markdown) interpreting the results",
+      "passed": true,
+      "evidence": "support-tickets-negbin/report.md (orchestrator-saved from agent's final message) with executive summary, interpretation, limitations, next steps."
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 0,
+    "total": 11,
+    "pass_rate": 1.0
+  }
+}

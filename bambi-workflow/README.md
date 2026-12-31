@@ -5,7 +5,7 @@ with Bambi, from prior checks through response-scale interpretation and a
 canonical diagnostic report.
 
 The initial scope is Gaussian regression and hierarchical Bernoulli regression
-with prediction for an observed group. It targets Bambi 0.21.0, PyMC 6,
+with prediction for an observed group. It targets Bambi 0.21 and 0.22, PyMC 6,
 ArviZ 1.x, and Python 3.12. Broader families, distributional regression,
 splines/HSGP, and unseen-group prediction are later extensions.
 
